@@ -400,6 +400,15 @@ export const timelineEvent = pgTable(
 
 /* ----------------------------- Labs ----------------------------- */
 
+// Member-reviewed imports are not verified orders. No source document or OCR text.
+export const visionReport = pgTable("nrml_vision_report", {
+  id: text("id").primaryKey(),
+  userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  date: date("collected_on").notNull(),
+  rows: jsonb("measurements").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+}, table => [index("vision_report_user_date_idx").on(table.userId, table.date)]);
+
 export const labOrder = pgTable(
   "lab_order",
   {
@@ -714,3 +723,21 @@ export const careShareRelations = relations(careShare, ({ one }) => ({
     references: [user.id],
   }),
 }));
+
+export const nrmlConversation = pgTable("nrml_conversation", {
+  id: text("id").primaryKey(),
+  userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  turns: jsonb("turns").notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+}, table => [index("nrml_conversation_user_idx").on(table.userId, table.updatedAt)]);
+
+// Public website inquiries are separate from member health data.
+export const contactInquiry = pgTable("contact_inquiry", {
+  id: text("id").primaryKey(),
+  name: text("name").notNull(),
+  email: text("email").notNull(),
+  organization: text("organization"),
+  topic: text("topic").notNull(),
+  message: text("message").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+}, table => [index("contact_inquiry_email_idx").on(table.email, table.createdAt)]);

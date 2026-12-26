@@ -1,5 +1,6 @@
 "use client";
 
+import Scramble from "@/components/Scramble/Scramble";
 import { useEffect, useRef, useState } from "react";
 
 const biomarkers = [
@@ -118,7 +119,7 @@ export default function LabBiomarkers() {
     <section className="lab-biomarkers">
       <div className="container">
         <div className="lab-biomarkers-header">
-          <h2>Every biomarker chosen for impact</h2>
+          <h2><Scramble>Every biomarker chosen for impact</Scramble></h2>
           <div className="lab-biomarker-tabs" role="tablist">
             {biomarkers.map((item) => (
               <button

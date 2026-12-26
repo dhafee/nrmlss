@@ -1,6 +1,10 @@
 "use client";
+import Scramble from "@/components/Scramble/Scramble";
 import "./Menu.css";
 import Link from "next/link";
+import BrandIcon from "@/components/BrandIcon/BrandIcon";
+import { contactEmail } from "@/lib/inquiry.mjs";
+import { FiArrowUpRight, FiChevronDown } from "react-icons/fi";
 import { useRef, useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
 
@@ -9,8 +13,23 @@ import { SplitText } from "gsap/SplitText";
 
 gsap.registerPlugin(SplitText);
 
+function BandLinks({ onClick }) {
+  return (
+    <>
+      <a href="#features" onClick={onClick}><Scramble hover>Features</Scramble></a>
+      <a href="#design" onClick={onClick}><Scramble hover>Design</Scramble></a>
+      <a href="#faq" onClick={onClick}><Scramble hover>FAQ</Scramble></a>
+    </>
+  );
+}
+
 const Menu = () => {
   const pathname = usePathname();
+  const isBand = pathname === "/band";
+  const isResearch = pathname === "/research" || pathname?.startsWith("/research/");
+  const isContact = pathname === "/touchpoint";
+  const isDevelopers = pathname === "/developers" || pathname?.startsWith("/developers/");
+  const showSiteNav = isDevelopers || isContact || pathname === "/" || isBand || isResearch || pathname === "/nrml" || pathname === "/privacy" || pathname === "/terms";
   const isGlassNav = pathname === "/nrmlss-lab";
   const isAppRoute =
     pathname === "/app" ||
@@ -31,6 +50,10 @@ const Menu = () => {
   const lastScrollY = useRef(0);
 
   const scrambleText = (elements, duration = 0.4) => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      gsap.set(elements, { opacity: 1 });
+      return;
+    }
     const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()";
 
     elements.forEach((char) => {
@@ -272,7 +295,7 @@ const Menu = () => {
   useEffect(() => {
     if (isAppRoute) return;
 
-    if (isMobile) {
+    if (isMobile || isBand) {
       if (menuRef.current && !isMenuVisible) {
         menuRef.current.classList.remove("hidden");
         setIsMenuVisible(true);
@@ -306,23 +329,64 @@ const Menu = () => {
     return () => {
       window.removeEventListener("scroll", handleScroll);
     };
-  }, [isOpen, isMenuVisible, isMobile, isAppRoute]);
+  }, [isOpen, isMenuVisible, isMobile, isAppRoute, isBand]);
 
   if (isAppRoute) return null;
 
   return (
-    <nav className={`menu${isGlassNav ? " menu--glass" : ""}`} ref={menuRef}>
-      <div className="menu-header" onClick={toggleMenu}>
-        <h4 className="menu-logo">NRMLSS</h4>
-        <button className="menu-toggle" aria-label="Toggle menu">
-          <div className="menu-hamburger-icon" ref={hamburgerRef}>
-            <span className="menu-item"></span>
-            <span className="menu-item"></span>
+    <nav className={`menu${showSiteNav ? " menu--home" : ""}${isBand ? " menu--ceramic" : ""}${isGlassNav ? " menu--glass" : ""}`} ref={menuRef}>
+      {showSiteNav ? (
+        <div className="home-nav">
+          <Link href="/" className="home-brand" onClick={handleLinkClick}>
+            <BrandIcon fill="currentColor" /> NRMLSS
+          </Link>
+          <div className="home-links">
+            {isBand ? (
+              <BandLinks onClick={handleLinkClick} />
+            ) : (
+              <>
+                <Link href="/" aria-current={pathname === "/" ? "page" : undefined} onClick={handleLinkClick}><Scramble hover>Home</Scramble></Link>
+                <Link href="/research" aria-current={isResearch ? "page" : undefined} onClick={handleLinkClick}><Scramble hover>Research</Scramble></Link>
+                <Link href="/technologies" onClick={handleLinkClick}><Scramble hover>Technologies</Scramble></Link>
+                <Link href="/developers" aria-current={isDevelopers ? "page" : undefined} onClick={handleLinkClick}><Scramble hover>Developers</Scramble></Link>
+              </>
+            )}
+            <button type="button" onClick={toggleMenu} aria-expanded={isOpen}>
+              <Scramble hover>More</Scramble> <FiChevronDown aria-hidden="true" />
+            </button>
           </div>
-        </button>
-      </div>
+          {isBand ? (
+            <a className="home-contact" href="#availability" onClick={handleLinkClick}>
+              <Scramble hover>Availability</Scramble> <FiArrowUpRight aria-hidden="true" />
+            </a>
+          ) : isContact ? (
+            <a className="home-contact" href={`mailto:${contactEmail}`} data-transition-ignore="true">
+              <Scramble hover>Email us</Scramble> <FiArrowUpRight aria-hidden="true" />
+            </a>
+          ) : (
+            <Link className="home-contact" href="/touchpoint" onClick={handleLinkClick}>
+              <Scramble hover>Get in touch</Scramble> <FiArrowUpRight aria-hidden="true" />
+            </Link>
+          )}
+        </div>
+      ) : (
+        <div className="menu-header" onClick={toggleMenu}>
+          <h4 className="menu-logo">NRMLSS</h4>
+          <button className="menu-toggle" aria-label="Toggle menu">
+            <div className="menu-hamburger-icon" ref={hamburgerRef}>
+              <span className="menu-item"></span>
+              <span className="menu-item"></span>
+            </div>
+          </button>
+        </div>
+      )}
 
-      <div className="menu-overlay" ref={menuOverlayRef}>
+      <div className="menu-overlay" ref={menuOverlayRef} inert={showSiteNav && !isOpen}>
+        {isBand && (
+          <div className="band-shortcuts">
+            <BandLinks onClick={closeMenu} />
+          </div>
+        )}
         <div className="menu-overlay-items">
           <div className="menu-overlay-col menu-overlay-col-sm">
             <div className="menu-items-header">
@@ -341,7 +405,7 @@ const Menu = () => {
                 className="menu-main-link menu-main-link--soft"
                 onClick={handleLinkClick}
               >
-                <h4>nrmlss lab</h4>
+                <h4>lab</h4>
               </Link>
               <Link
                 href="/app"
@@ -358,20 +422,22 @@ const Menu = () => {
                 <p>Platform</p>
               </div>
               <div className="menu-sub-links">
+                <Link href="/band" onClick={handleLinkClick}>
+                  <Scramble hover>Band Ceramic</Scramble>
+                </Link>
                 <Link href="/waitlist" onClick={handleLinkClick}>
-                  Waitlist
+                  <Scramble hover>Waitlist</Scramble>
                 </Link>
-                <Link href="/technologies" onClick={handleLinkClick}>
-                  Technologies
-                </Link>
-                <Link href="/organizations" onClick={handleLinkClick}>
-                  For Organizations
-                </Link>
+                {showSiteNav && (
+                  <Link href="/technologies" onClick={handleLinkClick}>
+                    <Scramble hover>Technologies</Scramble>
+                  </Link>
+                )}
                 <Link href="/developers" onClick={handleLinkClick}>
-                  Developers
+                  <Scramble hover>Developers</Scramble>
                 </Link>
-                <Link href="/developers/api" onClick={handleLinkClick}>
-                  API & Integrations
+                <Link href="/research" onClick={handleLinkClick}>
+                  <Scramble hover>Research</Scramble>
                 </Link>
               </div>
             </div>
@@ -380,14 +446,17 @@ const Menu = () => {
                 <p>Company</p>
               </div>
               <div className="menu-sub-links">
-                <Link href="/touchpoint" onClick={handleLinkClick}>
-                  Touchpoint
-                </Link>
-                <Link href="/clinical-brief" onClick={handleLinkClick}>
-                  Clinical Brief
-                </Link>
                 <Link href="/careers" onClick={handleLinkClick}>
-                  Careers
+                  <Scramble hover>Careers</Scramble>
+                </Link>
+                <Link href="/press" onClick={handleLinkClick}>
+                  <Scramble hover>Press</Scramble>
+                </Link>
+                <Link href="/privacy" onClick={handleLinkClick}>
+                  <Scramble hover>Privacy Policy</Scramble>
+                </Link>
+                <Link href="/terms" onClick={handleLinkClick}>
+                  <Scramble hover>Terms of Service</Scramble>
                 </Link>
               </div>
             </div>
@@ -395,19 +464,10 @@ const Menu = () => {
         </div>
         <div className="menu-overlay-footer">
           <div className="menu-social">
+            <span className="menu-social-label">Social</span>
             <a href="https://www.instagram.com/nrmlss1" onClick={handleLinkClick}>
               Instagram
             </a>
-          </div>
-          <div className="menu-social">
-            <a href="#" onClick={handleLinkClick}>
-              YouTube
-            </a>
-          </div>
-          <div className="menu-social">
-            <Link href="/press" onClick={handleLinkClick}>
-              Press
-            </Link>
           </div>
         </div>
       </div>

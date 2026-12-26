@@ -8,6 +8,8 @@
 4. **Continuous health** — daily snapshots, metric readings, domain status, timeline
 5. **Labs** — orders → results → per-biomarker values
 6. **Coach / care** — insights + care-share links
+7. **Ask NRML** — short conversation history for weekly reading questions
+8. **NRML Vision** — reviewed, self-imported results kept separate from ordered tests
 
 ## Key tables
 
@@ -29,6 +31,8 @@
 | `lab_result_value` | Individual lab values |
 | `insight` | Coach actions & alerts |
 | `care_share` | Shareable care summaries |
+| `nrml_conversation` | Recent Ask NRML turns for a signed-in person |
+| `nrml_vision_report` | Member, collection date and reviewed measurements (`id`, `value`, `unit`, `page`, optional `reference`); no original file or OCR text |
 
 ## Commands
 

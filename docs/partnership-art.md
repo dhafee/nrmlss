@@ -1,0 +1,7 @@
+# Partnership illustration
+
+Generated with the built-in image generation tool and exported to [public/home/partnerships.webp](../public/home/partnerships.webp).
+
+## Final prompt
+
+Single full-bleed landscape 3:2 monochrome fine art digital sculpture for health research collaboration, ONLY artwork on pure absolute black #000. Cinematic macroscopic view of two beautifully anatomically accurate human hands reaching toward one another across a very small gap. Left forearm enters from the frame's lower LEFT edge extending diagonally upward, graceful hand with one index finger extended to the right made entirely of precise thousands of tiny pearl-white stippled light dots in a dense point cloud contouring the hand anatomy, other fingers curled naturally beneath; the other hand enters from the upper RIGHT edge reaching diagonally DOWN toward center, made entirely of delicate silver white quadrilateral wireframe polygon mesh tracing anatomical contours on black. Both index fingertips almost touch at center (x=50%, y=50%), with one tiny warm coral point of light suspended between them, barely perceptible peach halo. Dramatically luminous hands fill width edge to edge, generous empty black space above and below, elegant contrast, premium minimalist tactile editorial generative scientific visualization. No real skin, no robot hardware, no printed elements, no lettering no labels no UI no frames no typography no logos no particles in background. Clean expressive realistic hand anatomy, only two hands.

@@ -8,6 +8,7 @@ export default function ClientLayout({ children, footer }) {
   const pageRef = useRef();
   const pathname = usePathname();
 
+  const isLegal = pathname === "/privacy" || pathname === "/terms";
   const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
@@ -21,12 +22,20 @@ export default function ClientLayout({ children, footer }) {
   }, []);
 
   useEffect(() => {
+    if ((isLegal || pathname === "/") && window.location.hash) {
+      const target = document.getElementById(window.location.hash.slice(1));
+      if (target) {
+        target.scrollIntoView();
+        return;
+      }
+    }
     window.scrollTo(0, 0);
-  }, [pathname]);
+  }, [pathname, isLegal]);
 
   const showFooter =
     pathname !== "/lookbook" &&
     pathname !== "/app" &&
+    !pathname?.startsWith("/app/") &&
     pathname !== "/login" &&
     pathname !== "/signup" &&
     pathname !== "/content";
@@ -39,7 +48,7 @@ export default function ClientLayout({ children, footer }) {
   );
 
   // Native scroll on mobile — Lenis smoothTouch causes noticeable lag.
-  if (isMobile) {
+  if (isMobile || isLegal || pathname === "/nrml" || pathname === "/touchpoint") {
     return page;
   }
 

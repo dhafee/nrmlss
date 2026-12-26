@@ -1,314 +1,324 @@
 "use client";
+import Scramble from "@/components/Scramble/Scramble";
 import "./home.css";
 import Link from "next/link";
-import { useRef } from "react";
+import Approach from "./Approach";
+import NrmlSection from "./NrmlSection";
+import Image from "next/image";
+import { FiActivity, FiArrowUpRight, FiCode, FiGlobe, FiHeart, FiMoon, FiPlus, FiUsers, FiZoomIn, FiZoomOut } from "react-icons/fi";
+import { useState } from "react";
 
-import GenesisSection from "@/components/GenesisSection/GenesisSection";
 import {
   getWaitlistProductHref,
   waitlistProducts,
 } from "@/data/waitlistProducts";
 
-export default function Index() {
-  const heroTabs = ["Cardio", "Recovery", "Sleep", "Stress"];
-  const featuredProducts = waitlistProducts
-    .filter((product) => product.id === "nrmlss-band-ceramic")
-    .map((product) => ({
-      id: product.id,
-      name: product.name,
-      price: product.price,
-      image: product.image,
-    }));
-  const healthInsights = [
-    {
-      title: "Quantify how your body is feeling",
-      image: "/chiron/n1.png",
-    },
-    {
-      title: "Extend your prime for years to come",
-      image: "/chiron/n2.png",
-    },
-    {
-      title: "Optimize your sleep",
-      image: "/chiron/n3.png",
-    },
-    {
-      title: "Measure the impact of every step and rep",
-      image: "/chiron/n4.png",
-    },
-    {
-      title: "Track stress and recovery in real time",
-      image: "/chiron/n5.png",
-    },
-  ];
-  const insightsTrackRef = useRef(null);
+function Hero() {
+  return (
+    <section className="chiron-hero" aria-labelledby="hero-title">
+      <div className="chiron-hero-shell">
+        <div className="chiron-hero-copy">
+          <p className="chiron-hero-eyebrow">
+            <span>NRMLSS</span> Health technology research
+          </p>
+          <h1 id="hero-title"><Scramble>Advancing human health through intelligence.</Scramble></h1>
+          <p className="bodyCopy chiron-subtext">
+            We study how sleep, recovery, and biomarkers change with age
+            and build AI tools to help people and care teams interpret those changes.
+          </p>
+          <div className="chiron-hero-actions">
+            <Link href="/research">Explore research</Link>
+            <Link href="/technologies">Our technologies</Link>
+          </div>
+        </div>
+        <div className="chiron-hero-visual">
+          <Image
+            className="chiron-hero-portrait"
+            src="/home/research-portrait.png"
+            alt=""
+            width={1122}
+            height={1402}
+            sizes="(max-width: 760px) 100vw, 43vw"
+            preload
+          />
+          <Link className="chiron-lab-card" href="/nrmlss-lab">
+            <Image
+              src="/home/research-lab.png"
+              width={320}
+              height={240}
+              alt=""
+              sizes="(max-width: 760px) 34vw, 16vw"
+            />
+            <strong>NRMLSS Lab <FiArrowUpRight aria-hidden="true" /></strong>
+            Explore biomarkers
+          </Link>
+          <div className="chiron-streams">
+            <div aria-hidden="true">
+              <FiHeart />
+              <FiMoon />
+              <FiActivity />
+            </div>
+            <p><strong>5</strong>Biometric streams</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
 
-  const scrollInsights = (direction) => {
-    const track = insightsTrackRef.current;
-    if (!track) return;
+const studies = [
+  {
+    title: "Human Recovery",
+    article: "/research/human-recovery",
+    icon: FiMoon,
+    image: "/home/study-recovery.png",
+    question: "Why do we wake up feeling rested on some mornings and tired on others?",
+    detail: "We want to compare sleep timing, movement, and work schedules with how rested people feel the next morning.",
+  },
+  {
+    title: "African Health Atlas",
+    article: "/research/african-health-atlas",
+    icon: FiGlobe,
+    image: "/home/study-atlas.png",
+    question: "How does the environment shape daily health across Africa?",
+    detail: "Starting in Ghana, we propose studying how heat, occupation, and where people live relate to sleep and movement. Participation would be voluntary and subject to ethics approval.",
+  },
+  {
+    title: "Human Longevity",
+    article: "/research/human-longevity",
+    icon: FiActivity,
+    image: "/home/study-longevity.png",
+    question: "How do changes in sleep and mobility relate to blood biomarkers as we age?",
+    detail: "We plan to track these measures over several years, comparing each person’s results with their own earlier readings.",
+  },
+];
 
-    const card = track.querySelector(".chiron-insight-card");
-    const gap = Number.parseFloat(getComputedStyle(track).gap) || 0;
-    const scrollAmount = card ? card.offsetWidth + gap : 320;
+function Research() {
+  const [selected, setSelected] = useState(1);
+  const [expanded, setExpanded] = useState(true);
 
-    track.scrollBy({
-      left: direction * scrollAmount,
-      behavior: "smooth",
-    });
-  };
-
-  const metrics = [
-    {
-      value: "24/7",
-      title: "Continuous Intelligence",
-      description:
-        "Not just tracking—NRMLSS builds a real-time understanding of your body, recovery, and daily performance.",
-      accent: "#5b8cff",
-    },
-    {
-      value: "AI",
-      title: "Personal Intelligence Engine",
-      description:
-        "An AI that analyzes sleep, stress, recovery, activity, and lifestyle to deliver actionable guidance—not raw data.",
-      accent: "#a86bff",
-    },
-    {
-      value: "Predictive",
-      title: "Health & Performance",
-      description:
-        "Detect trends before they become problems with proactive insights designed to help you recover, focus, and perform.",
-      accent: "#ff6b4a",
-    },
-    {
-      value: "One Ecosystem",
-      title: "Health. Performance. Recovery.",
-      description:
-        "Unify sleep, strain, stress, and recovery in one connected platform built for whole-person health.",
-      accent: "#8f9aa8",
-    },
-    {
-      value: "AI Coach",
-      title: "Guided Performance Coaching",
-      description:
-        "Personalized coaching that turns your biometrics into daily actions for better recovery, focus, and performance.",
-      accent: "#f0a43a",
-    },
-  ];
+  function toggleStudy(index) {
+    setSelected(index);
+    setExpanded(index !== selected || !expanded);
+  }
 
   return (
-    <main className="chiron-home">
-      <section className="chiron-hero">
-        <div className="container">
-          <div className="chiron-hero-shell">
-            <div className="chiron-hero-top">
-              <div className="chiron-top-left">
-                <span className="chiron-icon-chip">NR</span>
-                <span className="chiron-menu-chip">...</span>
-              </div>
-              <button className="chiron-mini-btn">Book demo</button>
-            </div>
-
-            <div className="chiron-hero-content">
-              <div className="chiron-hero-copy">
-                <p className="chiron-eyebrow">
-                  AI-Powered Wearable Health Platform
-                </p>
-                <h1>
-                  <span className="chiron-headline-line">Unlock Peak</span>
-                  <span className="chiron-headline-line">Human Performance</span>
-                </h1>
-                <p className="bodyCopy chiron-subtext">
-                  NRMLSS turns continuous wearable data into actionable health
-                  insights — so you train smarter, recover faster, and stay
-                  ahead of risk.
-                </p>
-              </div>
-
-              <div className="chiron-hero-side">
-                <div className="chiron-kpi">
-                  <p>Patients monitored this month</p>
-                  <h4>+40k</h4>
-                </div>
-                <div className="chiron-hero-card">
-                  <div className="chiron-product-media">
-                    <p className="chiron-media-caption">Time to pause.</p>
-                    <div className="chiron-media-overlay">
-                      <div className="chiron-media-stat">
-                        <span>Readiness</span>
-                        <strong>92%</strong>
-                      </div>
-                      <div className="chiron-media-stat">
-                        <span>Resting HR</span>
-                        <strong>61 bpm</strong>
-                      </div>
-                      <div className="chiron-media-stat">
-                        <span>Sleep Score</span>
-                        <strong>87</strong>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="chiron-hero-bottom">
-              <div className="chiron-tab-row">
-                {heroTabs.map((tab, index) => (
-                  <button
-                    key={tab}
-                    className={`chiron-pill ${index === 0 ? "active" : ""}`}
-                  >
-                    {tab}
-                  </button>
-                ))}
-              </div>
-              <p className="chiron-bottom-copy">
-                Predictive alerting and care-ready summaries.
-              </p>
-            </div>
-          </div>
+    <section id="research" className="platform-section study-layout" aria-labelledby="study-title">
+      <header>
+        <div className="chiron-hero-eyebrow">
+          <span>Research</span> {studies.length} proposed studies
         </div>
-      </section>
+        <h2 id="study-title"><Scramble>Questions we’re exploring</Scramble></h2>
+      </header>
 
-      <section className="chiron-featured">
-        <div className="container">
-          <div className="chiron-featured-grid chiron-featured-grid--single">
-            {featuredProducts.map((product) => (
-              <article
-                key={product.name}
-                className="chiron-featured-card chiron-featured-card--single"
-                style={{ backgroundImage: `url(${product.image})` }}
-              >
-                <span className="chiron-featured-badge">Out of Stock</span>
-                <div className="chiron-featured-card-footer">
-                  <div className="chiron-featured-card-copy">
-                    <h3>{product.name}</h3>
-                    <p>{product.price}</p>
-                  </div>
-                  <div className="chiron-featured-card-actions">
-                    <Link
-                      href={getWaitlistProductHref(product.id)}
-                      className="chiron-featured-btn ghost"
-                    >
-                      Explore
-                    </Link>
-                    <Link
-                      href={`${getWaitlistProductHref(product.id)}?mode=preorder`}
-                      className="chiron-featured-btn solid"
-                    >
-                      Preorder
-                    </Link>
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
+      <div className="study-photos" aria-hidden="true">
+        {studies.map(({ image }, index) => (
+          <Image
+            key={image}
+            className={selected === index ? "is-selected" : ""}
+            src={image}
+            alt=""
+            fill
+            sizes="(max-width: 760px) 88vw, (max-width: 1866px) 43vw, 800px"
+          />
+        ))}
+      </div>
 
-      <section className="chiron-insights">
-        <div className="container chiron-insights-header">
-          <h2>Get a complete picture of your health</h2>
-          <p className="bodyCopy chiron-insights-copy">
-            With 24/7 monitoring across sleep, strain, stress, and heart health,
-            NRMLSS gives you a complete view of your health — so you can make
-            smarter decisions every day.
-          </p>
-        </div>
-
-        <div className="chiron-insights-carousel">
-          <div className="chiron-insights-track" ref={insightsTrackRef}>
-            {healthInsights.map((item) => (
-              <article key={item.title} className="chiron-insight-card">
-                <img src={item.image} alt={item.title} />
-                <h3>{item.title}</h3>
+      <div className="study-list">
+        {studies.map(({ title, article, question, detail, icon: Icon }, index) => {
+          const open = expanded && selected === index;
+          return (
+            <div className="study-item" key={title}>
+              <h3>
                 <button
-                  className="chiron-insight-expand"
-                  aria-label={`Learn more about ${item.title}`}
+                  aria-expanded={open}
+                  aria-controls={`study-${index}`}
+                  onClick={() => toggleStudy(index)}
                 >
-                  +
+                  <Icon className="study-icon" aria-hidden="true" />
+                  {title}
+                  <FiPlus className="study-toggle" aria-hidden="true" />
                 </button>
-              </article>
+              </h3>
+              <div id={`study-${index}`} hidden={!open}>
+                <p className="study-question">{question}</p>
+                <p>{detail}</p>
+                <Link href={article} aria-label={`Read about ${title}`}>
+                  Read about the study <FiArrowUpRight aria-hidden="true" />
+                </Link>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="chiron-hero-actions">
+        <Link href="/research">Research journal <FiArrowUpRight aria-hidden="true" /></Link>
+      </div>
+    </section>
+  );
+}
+
+const sampleWeek = [
+  {
+    name: "Sleep", unit: "hours", source: "Daily check-ins",
+    values: [6, 7, 8, 6, 7, 9, 8],
+    summary: "You reported your longest sleep on Saturday, three hours more than on Thursday.",
+  },
+  {
+    name: "Energy", unit: "out of 10", source: "Morning check-ins",
+    values: [4, 6, 8, 5, 7, 9, 8],
+    summary: "On all three mornings after eight or more hours of sleep, you rated your energy at least 8 out of 10.",
+  },
+  {
+    name: "Movement", unit: "steps", source: "Phone",
+    values: [4200, 6500, 8100, 5300, 7200, 9100, 5800],
+    summary: "Saturday was your most active day. Your phone recorded 1,000 more steps than on Wednesday.",
+  },
+];
+
+function HealthPreview() {
+  const [metric, setMetric] = useState(sampleWeek[0]);
+  const average = metric.values.reduce((sum, value) => sum + value, 0) / 7;
+  return (
+    <section id="dashboard" className="platform-section health-layout" aria-labelledby="dashboard-title">
+      <div>
+        <p className="section-label">Personal health dashboard</p>
+        <h2 id="dashboard-title">Start with what you know</h2>
+        <p>How long did you sleep? How did you feel when you woke up? We’re designing a dashboard that starts with a daily check-in and the phone you already carry. You won’t need a wearable.</p>
+        <p>Over time, you’ll be able to add lab results, manual measurements, and readings from connected devices to the same timeline.</p>
+        <PlatformLink href="/app">Open the app</PlatformLink>
+      </div>
+      <div className="week-wrap">
+        <div className="week-panel">
+          <div className="week-title">Your week <span>Sample data</span></div>
+          <div className="week-options" role="group" aria-label="Weekly metric">
+            {sampleWeek.map(item => (
+              <button key={item.name} aria-pressed={metric === item} onClick={() => setMetric(item)}>
+                {item.name}
+              </button>
             ))}
           </div>
-          <button
-            className="chiron-insights-nav"
-            onClick={() => scrollInsights(1)}
-            aria-label="Next insight"
-          >
-            <span aria-hidden="true">›</span>
-          </button>
-        </div>
-
-        <div className="container chiron-insights-cta-wrap">
-          <button className="chiron-insights-cta">Join Now</button>
-        </div>
-      </section>
-
-      <section className="chiron-metrics">
-        <div className="chiron-metrics-liquid" aria-hidden="true">
-          <span className="chiron-liquid-blob blob-1" />
-          <span className="chiron-liquid-blob blob-2" />
-          <span className="chiron-liquid-blob blob-3" />
-        </div>
-        <div className="container">
-          <div className="chiron-metrics-header">
-            <h2>Built for continuous monitoring at scale</h2>
-            <p className="bodyCopy chiron-metrics-copy">
-              Clinical-grade signal processing across every biometric stream —
-              so care teams act on insight, not noise.
-            </p>
-          </div>
-          <div className="chiron-metric-grid">
-            {metrics.map((item) => (
-              <article
-                className="chiron-metric-card"
-                key={item.title}
-                style={{ "--card-accent": item.accent }}
-              >
-                <h4 className="chiron-metric-value">{item.value}</h4>
-                <div className="chiron-metric-card-body">
-                  <p className="chiron-metric-title">{item.title}</p>
-                  {item.description ? (
-                    <p className="bodyCopy chiron-metric-desc">
-                      {item.description}
-                    </p>
-                  ) : null}
+          <div aria-live="polite" aria-atomic="true">
+            <p><b>{average.toLocaleString("en-US", { maximumFractionDigits: 1 })}</b> {metric.unit} on average</p>
+            <div className="week-chart" role="list" aria-label={`Daily ${metric.name} in ${metric.unit}`}>
+              {metric.values.map((value, i) => (
+                <div key={i} role="listitem">
+                  {value.toLocaleString("en-US")}
+                  <i style={{ height: `${value / Math.max(...metric.values) * 70}%` }} />
+                  {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][i]}
                 </div>
-              </article>
-            ))}
+              ))}
+            </div>
+            <p className="week-summary"><strong>Example AI summary · {metric.source}</strong>{metric.summary}</p>
           </div>
         </div>
-      </section>
+      </div>
+    </section>
+  );
+}
 
-      <GenesisSection />
+function PlatformLink({ href, children }) {
+  return <Link className="platform-link" href={href}>{children}<FiArrowUpRight aria-hidden="true" /></Link>;
+}
 
-      <section className="chiron-proof">
-        <div className="container chiron-proof-inner">
-          <p className="chiron-eyebrow">Trusted By Digital Health Teams</p>
-          <h4>
-            "NRMLSS gave our care managers a proactive signal layer we never had
-            before. We now intervene days earlier."
-          </h4>
-          <p>Head of Virtual Care / Northlight Health Network</p>
+function Intelligence() {
+  return (
+    <section className="platform-section intelligence">
+      <p className="section-label">Professional applications</p>
+      <h2><Scramble>What changed since your last visit?</Scramble></h2>
+      <p>We’re designing NRML to compare health records, lab results, and daily observations, show where each reading came from, and flag gaps in the data.</p>
+      <div className="partner-grid">
+        <article>
+          <FiUsers aria-hidden="true" />
+          <h3>For care teams</h3>
+          <p>With permission, a care team could review a person’s sleep history, recent blood tests, and reported fatigue in one summary before a visit.</p>
+          <PlatformLink href="/organizations">Explore team workflows</PlatformLink>
+        </article>
+        <article>
+          <FiCode aria-hidden="true" />
+          <h3>For developers</h3>
+          <p>Our planned APIs will let developers bring daily health summaries, biomarker trends, and lab updates into their own applications.</p>
+          <PlatformLink href="/developers/api">Explore API plans</PlatformLink>
+        </article>
+      </div>
+    </section>
+  );
+}
+
+function BandSection() {
+  const band = waitlistProducts.find(product => product.id === "nrmlss-band-ceramic");
+  const bandHref = getWaitlistProductHref(band.id);
+  const [zoomed, setZoomed] = useState(false);
+
+  return (
+    <section id="band" className="platform-section band-layout" aria-labelledby="band-title">
+      <div className="band-heading">
+        <p className="section-label">Wearable technology</p>
+        <h2 id="band-title"><Scramble>{band.name}</Scramble></h2>
+      </div>
+      <button
+        type="button"
+        className="band-photo"
+        data-zoomed={zoomed}
+        aria-label={zoomed ? "Show full wrist" : "Zoom in on the band"}
+        onClick={() => setZoomed(!zoomed)}
+      >
+        <Image
+          src="/home/band-ceramic-wrist.webp"
+          alt={`${band.name} with a black woven strap worn on the wrist`}
+          width={1024}
+          height={1536}
+          unoptimized
+        />
+        <span aria-hidden="true">{zoomed ? <FiZoomOut /> : <FiZoomIn />}</span>
+      </button>
+      <div className="band-info">
+        <p>A soft woven strap and smooth ceramic finish keep the band comfortable day and night.</p>
+        <ul className="band-signals" aria-label="What the band tracks">
+          <li><FiMoon aria-hidden="true" />Sleep</li>
+          <li><FiHeart aria-hidden="true" />Heart rate</li>
+          <li><FiActivity aria-hidden="true" />Activity</li>
+        </ul>
+        <div className="band-price">
+          <strong>{band.price}</strong>
+          <span>Out of stock</span>
         </div>
-      </section>
+        <div className="band-links">
+          <PlatformLink href="/band">Explore the band</PlatformLink>
+          <PlatformLink href={`${bandHref}?mode=preorder`}>Preorder</PlatformLink>
+        </div>
+      </div>
+    </section>
+  );
+}
 
-      <section className="chiron-cta">
-        <div className="container chiron-cta-inner">
-          <h3>Design The Future Of Preventive Care With NRMLSS</h3>
-          <p className="bodyCopy">
-            Launch pilots in weeks, connect wearable streams securely, and
-            empower teams with clinically aligned AI insights.
-          </p>
-          <div className="chiron-actions">
-            <button className="primary">Schedule Platform Walkthrough</button>
-            <Link href="/" className="chiron-link-btn">
-              Explore API & Integrations
-            </Link>
+export default function Index() {
+  return (
+    <main className="chiron-home">
+      <Hero />
+      <div className="platform">
+        <Approach />
+        <NrmlSection />
+        <BandSection />
+        <Research />
+        <Intelligence />
+        <section id="partnerships" className="platform-section collaborate" aria-labelledby="partnerships-title">
+          <div className="collaborate-copy">
+            <p className="section-label">Partnerships</p>
+            <h2 id="partnerships-title"><Scramble>Work with NRMLSS</Scramble></h2>
+            <p>
+              We’re looking for researchers, care teams, and developers
+              to help design studies and test NRML integrations.
+            </p>
+            <PlatformLink href="/touchpoint">Get in touch</PlatformLink>
           </div>
-        </div>
-      </section>
+          <div className="collaborate-art">
+            <Image src="/home/partnerships.webp" alt="" width={1536} height={1024}
+              sizes="(max-width: 760px) 96vw, (max-width: 1867px) 55vw, 1024px" />
+          </div>
+        </section>
+      </div>
     </main>
   );
 }

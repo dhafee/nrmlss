@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import AppShell from "@/components/AppShell/AppShell";
 import { getAppDashboardData } from "@/lib/app-data";
 import { auth } from "@/lib/auth";
+import { localVisionEnabled } from "@/lib/nrml-gateway.mjs";
 import "@/components/AppShell/AppShell.css";
 
 const instrumentSerif = Instrument_Serif({
@@ -17,13 +18,12 @@ const instrumentSerif = Instrument_Serif({
 export const metadata = {
   title: "NRMLSS App | Continuous Health Intelligence",
   description:
-    "Your NRMLSS readiness, recovery, domains, labs, and coaching in one place.",
+    "Review your weekly readings, log daily check-ins, and explore NRML.",
 };
 
 export default async function AppPage() {
-  const session = await auth.api.getSession({
-    headers: await headers(),
-  });
+  const h = await headers();
+  const session = await auth.api.getSession({ headers: h });
 
   if (!session) {
     redirect("/login");
@@ -33,7 +33,7 @@ export default async function AppPage() {
 
   return (
     <main className={instrumentSerif.variable}>
-      <AppShell user={session.user} data={data} />
+      <AppShell user={session.user} data={data} localVision={localVisionEnabled(h)} />
     </main>
   );
 }

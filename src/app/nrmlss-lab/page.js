@@ -1,3 +1,4 @@
+import Scramble from "@/components/Scramble/Scramble";
 import "./nrmlss-lab.css";
 import Link from "next/link";
 import { Instrument_Serif } from "next/font/google";
@@ -126,7 +127,7 @@ export default function NrmlssLabPage() {
             <p className="lab-brand">NRMLSS</p>
             <span className="lab-badge">Lab / Continuous monitoring</span>
             <h1>
-              <em>Know your body.</em>
+              <em><Scramble>Know your body.</Scramble></em>
             </h1>
             <p className="lab-hero-text">
               Wearable signals, clarified. NRMLSS Lab converts continuous
@@ -161,7 +162,7 @@ export default function NrmlssLabPage() {
         <div className="container">
           <div className="lab-panels-header">
             <p className="lab-kicker">Inside the lab</p>
-            <h2>Built for continuous health intelligence.</h2>
+            <h2><Scramble>Built for continuous health intelligence.</Scramble></h2>
           </div>
           <div className="lab-panel-grid">
             {labPanels.map((panel) => (
@@ -180,7 +181,7 @@ export default function NrmlssLabPage() {
         <div className="container">
           <div className="lab-tests-intro">
             <h2>
-              100+ biomarkers <em>chosen for clinical impact</em>
+              <Scramble>100+ biomarkers</Scramble> <em>chosen for clinical impact</em>
             </h2>
           </div>
 
@@ -216,7 +217,7 @@ export default function NrmlssLabPage() {
 
       <section className="lab-close">
         <div className="container lab-close-inner">
-          <h2>Reserve early access to NRMLSS Lab.</h2>
+          <h2><Scramble>Reserve early access to NRMLSS Lab.</Scramble></h2>
           <p>
             Preorder hardware for priority fulfillment, or join the waitlist for
             launch updates.

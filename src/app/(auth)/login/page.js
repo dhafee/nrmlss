@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 
 import AuthForm from "@/components/AuthForm/AuthForm";
 import { auth } from "@/lib/auth";
+import { emailLoginEnabled, loginCodeMinutes } from "@/lib/login-email.mjs";
 import "../auth.css";
 
 export const metadata = {
@@ -29,9 +30,15 @@ export default async function LoginPage() {
         <p className="auth-kicker">App access</p>
         <h1>Sign in</h1>
         <p className="auth-lead">
-          Continue to readiness, recovery, domains, labs, and coaching.
+          Continue to your health dashboard.
         </p>
-        <AuthForm mode="login" />
+        <AuthForm mode="login" allowCode={emailLoginEnabled()} codeMinutes={loginCodeMinutes} />
+        {process.env.NODE_ENV === "development" && (
+          <div className="auth-demo">
+            <Link href="/app/preview">Preview the dashboard without signing in →</Link>
+            {!emailLoginEnabled() && <p>Email codes are unavailable until Resend is configured.</p>}
+          </div>
+        )}
       </div>
     </main>
   );

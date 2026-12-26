@@ -1,5 +1,6 @@
 "use client";
 
+import Scramble from "@/components/Scramble/Scramble";
 import { useState } from "react";
 
 const faqs = [
@@ -66,7 +67,7 @@ export default function LabFAQ() {
   return (
     <section className="lab-faq">
       <div className="container">
-        <h2 className="lab-faq-title">Frequently asked questions</h2>
+        <h2 className="lab-faq-title"><Scramble>Frequently asked questions</Scramble></h2>
         <div className="lab-faq-list">
           {faqs.map((item, index) => {
             const isOpen = openIndex === index;

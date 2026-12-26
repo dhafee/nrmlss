@@ -17,3 +17,5 @@ drizzle/meta
 # os / ide
 .DS_Store
 *.pem
+/.nrml-runtime/
+/public/vision-runtime/

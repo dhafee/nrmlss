@@ -6,40 +6,42 @@ const footerNav = [
     title: "Platform",
     links: [
       { label: "Home", href: "/" },
+      { label: "Band Ceramic", href: "/band" },
       { label: "Waitlist", href: "/waitlist" },
-      { label: "Technologies", href: "/technologies" },
-      { label: "For Organizations", href: "/organizations" },
+      { label: "Lab", href: "/nrmlss-lab" },
+      { label: "Research", href: "/research" },
     ],
   },
   {
-    title: "Developers",
+    title: "Resources",
     links: [
       { label: "Developers", href: "/developers" },
-      { label: "NRMLSS Lab", href: "/nrmlss-lab" },
-      { label: "API & Integrations", href: "/developers/api" },
-    ],
-  },
-  {
-    title: "Company",
-    links: [
-      { label: "Touchpoint", href: "/touchpoint" },
-      { label: "Clinical Brief", href: "/clinical-brief" },
       { label: "Careers", href: "/careers" },
+      { label: "Press", href: "/press" },
     ],
   },
   {
-    title: "Connect",
+    title: "Legal",
     links: [
-      { label: "Instagram", href: "https://www.instagram.com/nrmlss1", external: true },
-      { label: "YouTube", href: "#", external: true },
-      { label: "Press", href: "/press" },
+      { label: "Privacy Policy", href: "/privacy" },
+      { label: "Terms of Service", href: "/terms" },
+    ],
+  },
+  {
+    title: "Social",
+    links: [
+      {
+        label: "Instagram",
+        href: "https://www.instagram.com/nrmlss1",
+        external: true,
+      },
     ],
   },
 ];
 
 const legalLinks = [
-  { label: "Privacy", href: "/privacy" },
-  { label: "Terms", href: "/terms" },
+  { label: "Privacy Policy", href: "/privacy" },
+  { label: "Terms of Service", href: "/terms" },
 ];
 
 const Footer = () => {

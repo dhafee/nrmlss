@@ -1,5 +1,7 @@
-import { and, asc, desc, eq } from "drizzle-orm";
+import { and, asc, between, desc, eq, gte, lte } from "drizzle-orm";
 
+import { buildWeek, weekDates } from "./health-signals.mjs";
+import { gatewayConfig } from "./nrml-gateway.mjs";
 import { db } from "@/db";
 import {
   biomarker,
@@ -10,6 +12,7 @@ import {
   domainStatus,
   insight,
   labPanel,
+  nrmlConversation,
   timelineEvent,
 } from "@/db/schema";
 
@@ -26,6 +29,7 @@ function availabilityLabel(value) {
 
 function formatTimelineTime(date) {
   return new Intl.DateTimeFormat("en-US", {
+    timeZone: "UTC",
     hour: "numeric",
     minute: "2-digit",
   }).format(new Date(date));
@@ -33,6 +37,7 @@ function formatTimelineTime(date) {
 
 function formatTopbarDate(date = new Date()) {
   return new Intl.DateTimeFormat("en-US", {
+    timeZone: "UTC",
     weekday: "long",
     month: "short",
     day: "numeric",
@@ -51,18 +56,40 @@ function formatSyncedLabel(lastSyncedAt) {
   return `Band synced ${hours}h ago`;
 }
 
-function strainRoom(strain) {
-  if (strain == null) return "—";
-  if (strain < 8) return "Low";
-  if (strain < 14) return "Moderate";
-  return "High";
+export function getWeeklySnapshots(userId, date) {
+  return db.select().from(dailySnapshot).where(and(
+    eq(dailySnapshot.userId, userId),
+    between(dailySnapshot.date, weekDates(date)[0], date),
+  )).orderBy(asc(dailySnapshot.date));
 }
 
-function recoveryLabel(percent) {
-  if (percent == null) return "—";
-  if (percent >= 85) return "High";
-  if (percent >= 65) return "Steady";
-  return "Low";
+export async function getAskTurns(userId) {
+  const [row] = await db.select().from(nrmlConversation)
+    .where(eq(nrmlConversation.userId, userId))
+    .orderBy(desc(nrmlConversation.updatedAt))
+    .limit(1);
+  return Array.isArray(row?.turns) ? row.turns : [];
+}
+
+export async function saveAskTurn(userId, turn) {
+  const [row] = await db.select().from(nrmlConversation)
+    .where(eq(nrmlConversation.userId, userId))
+    .orderBy(desc(nrmlConversation.updatedAt))
+    .limit(1);
+  const turns = [...(Array.isArray(row?.turns) ? row.turns : []), turn].slice(-20);
+  if (row) {
+    await db.update(nrmlConversation).set({ turns, updatedAt: new Date() })
+      .where(eq(nrmlConversation.id, row.id));
+  } else {
+    await db.insert(nrmlConversation).values({
+      id: crypto.randomUUID(), userId, turns,
+    });
+  }
+  return turns;
+}
+
+export async function clearAskTurns(userId) {
+  await db.delete(nrmlConversation).where(eq(nrmlConversation.userId, userId));
 }
 
 export async function getAppDashboardData(userId) {
@@ -79,12 +106,7 @@ export async function getAppDashboardData(userId) {
     panels,
   ] = await Promise.all([
     db.select().from(device).where(eq(device.userId, userId)).limit(1),
-    db
-      .select()
-      .from(dailySnapshot)
-      .where(eq(dailySnapshot.userId, userId))
-      .orderBy(desc(dailySnapshot.date))
-      .limit(1),
+    getWeeklySnapshots(userId, today),
     db.select().from(domain).where(eq(domain.isActive, true)).orderBy(asc(domain.sortOrder)),
     db
       .select()
@@ -115,8 +137,12 @@ export async function getAppDashboardData(userId) {
     db
       .select()
       .from(timelineEvent)
-      .where(eq(timelineEvent.userId, userId))
-      .orderBy(asc(timelineEvent.occurredAt))
+      .where(and(
+        eq(timelineEvent.userId, userId),
+        gte(timelineEvent.occurredAt, new Date(Date.now() - 86400000)),
+        lte(timelineEvent.occurredAt, new Date()),
+      ))
+      .orderBy(desc(timelineEvent.occurredAt))
       .limit(12),
     db
       .select()
@@ -125,7 +151,7 @@ export async function getAppDashboardData(userId) {
       .orderBy(asc(labPanel.sortOrder)),
   ]);
 
-  const snapshot = snapshots[0] || null;
+  const snapshot = snapshots.find(row => row.date === today);
   const pairedDevice = devices[0] || null;
   const statusByDomain = Object.fromEntries(
     domainStatusRows.map((row) => [row.domainId, row]),
@@ -142,32 +168,25 @@ export async function getAppDashboardData(userId) {
       id: row.id,
       title: row.title,
       summary: statusRow?.summary || row.description || "",
-      status: titleCaseStatus(statusRow?.status || "steady"),
+      status: statusRow?.status ? titleCaseStatus(statusRow.status) : "No data",
       markers: markersByDomain[row.id] || [],
     };
   });
 
   return {
-    dateLabel: formatTopbarDate(),
-    syncedLabel: formatSyncedLabel(pairedDevice?.lastSyncedAt),
+    dateLabel: formatTopbarDate(new Date(today)),
+    week: buildWeek(snapshots, today),
+    enabledModels: gatewayConfig()?.models ?? [],
+    askTurns: await getAskTurns(userId),
+    syncedLabel: pairedDevice ? formatSyncedLabel(pairedDevice.lastSyncedAt) : "Manual check-ins",
     deviceName: pairedDevice?.name || "No band paired",
     today: snapshot
       ? {
-          readiness: snapshot.readiness,
-          sleepScore: snapshot.sleepScore,
-          restingHr: snapshot.restingHr,
-          hrvMs: snapshot.hrvMs,
-          strain: snapshot.strain,
           recoveryPercent: snapshot.recoveryPercent,
           sleepDebtMinutes: snapshot.sleepDebtMinutes,
-          stressLevel: snapshot.stressLevel || "—",
-          summary: snapshot.summary || "",
-          primaryActionTitle: snapshot.primaryActionTitle || "Review today’s plan",
-          primaryActionBody:
-            snapshot.primaryActionBody ||
-            "Your coach priorities are ready when you are.",
-          strainRoom: strainRoom(snapshot.strain),
-          recoveryLabel: recoveryLabel(snapshot.recoveryPercent),
+          stressLevel: snapshot.stressLevel,
+          summary: snapshot.summary || snapshot.primaryActionBody,
+          primaryActionTitle: snapshot.primaryActionTitle || "Daily summary",
         }
       : null,
     domains,

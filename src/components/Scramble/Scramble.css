@@ -1,0 +1,27 @@
+body span.decode,
+body .decode span {
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+  user-select: inherit;
+}
+.decode-word {
+  position: relative;
+  white-space: nowrap;
+}
+.decode-word > [aria-hidden]:empty:not([data-frame]) { display: none; }
+.decode-word > [data-frame] {
+  position: absolute;
+  pointer-events: none;
+  top: 50%;
+  left: 0;
+  transform: translateY(-50%);
+  max-width: calc(100% + .08em);
+  overflow: clip;
+  padding-block: .15em;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .decode-word:has(> [data-frame]) > :first-child { opacity: 0; }
+  .decode-word > [data-frame]::after { content: attr(data-frame); }
+}

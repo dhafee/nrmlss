@@ -1,24 +1,29 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import BrandIcon from "@/components/BrandIcon/BrandIcon";
-import CoachChat from "@/components/CoachChat/CoachChat";
-import MetricSpark from "@/components/MetricSpark/MetricSpark";
+import NrmlWorkspace from "./NrmlWorkspace";
+import Biomarkers from "./Biomarkers";
+import { loadVisionHistory } from "@/app/app/actions";
+import NrmlVision from "./NrmlVision";
+import { CheckIn, HealthOverview } from "./HealthOverview";
 import { signOut } from "@/lib/auth-client";
 
 const navItems = [
   { id: "today", label: "Today" },
   { id: "recovery", label: "Recovery" },
   { id: "domains", label: "Domains" },
+  { id: "biomarkers", label: "Biomarkers" },
   { id: "labs", label: "Labs" },
-  { id: "coach", label: "Coach" },
+  { id: "nrml", label: "NRML" },
 ];
 
 function statusTone(status) {
   const map = {
+    "No data": "unknown",
     Ready: "good",
     Good: "good",
     Steady: "steady",
@@ -50,84 +55,7 @@ function priorityLabel(priority) {
   return "Medium";
 }
 
-const TODAY_RANGES = ["24h", "Week"];
-
-function domainInitial(title = "") {
-  return title.trim().slice(0, 1).toUpperCase() || "·";
-}
-
-function MetricIcon({ kind }) {
-  if (kind === "bars") {
-    return (
-      <svg viewBox="0 0 16 16" aria-hidden="true">
-        <rect x="2" y="8" width="2.5" height="6" rx="0.6" fill="currentColor" />
-        <rect x="6.75" y="4" width="2.5" height="10" rx="0.6" fill="currentColor" />
-        <rect x="11.5" y="6" width="2.5" height="8" rx="0.6" fill="currentColor" />
-      </svg>
-    );
-  }
-  if (kind === "pulse") {
-    return (
-      <svg viewBox="0 0 16 16" aria-hidden="true">
-        <path
-          d="M1 8h3l1.5-3.5L8 13l2-5h5"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-    );
-  }
-  return (
-    <svg viewBox="0 0 16 16" aria-hidden="true">
-      <path
-        d="M2 11c2-4 3-6 4.2-6 1.4 0 1.6 5 3.2 5S12 5 14 5"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
-function TodayMetricCard({ metric }) {
-  const tip =
-    metric.value === "—"
-      ? ""
-      : metric.unit && !String(metric.value).includes(metric.unit)
-        ? `${metric.value}${metric.unit === "bpm" || metric.unit === "ms" ? ` ${metric.unit}` : metric.unit.startsWith("/") ? metric.unit : ""}`
-        : String(metric.value);
-
-  return (
-    <article className="app-metric-card">
-      <div className="app-metric-card-head">
-        <span className={`app-metric-icon app-metric-icon--${metric.tone}`}>
-          <MetricIcon kind={metric.icon} />
-        </span>
-        <div className="app-metric-card-copy">
-          <p className="app-metric-card-label">{metric.label}</p>
-          <div className="app-metric-card-value">
-            <strong>{metric.value}</strong>
-            {metric.value !== "—" && metric.unit ? (
-              <small>{metric.unit}</small>
-            ) : null}
-          </div>
-        </div>
-      </div>
-      <MetricSpark
-        id={metric.id}
-        seed={metric.seed}
-        tone={metric.tone}
-        tip={tip}
-      />
-    </article>
-  );
-}
-
-export default function AppShell({ user, data }) {
+export default function AppShell({ user, data, preview = false, initialTab = "today", localVision = false }) {
   const router = useRouter();
   const domains = data?.domains || [];
   const today = data?.today;
@@ -135,82 +63,45 @@ export default function AppShell({ user, data }) {
   const timeline = data?.timeline || [];
   const labPanels = data?.labPanels || [];
 
-  const [tab, setTab] = useState("today");
+  const [tab, setTab] = useState(initialTab === "audio" ? "nrml" : initialTab);
   const [activeDomain, setActiveDomain] = useState(domains[0]?.id || "");
-  const [activeInsightId, setActiveInsightId] = useState(
-    insights[0]?.id || "",
-  );
-  const [todayRange, setTodayRange] = useState("24h");
+  const [model, setModel] = useState(initialTab === "audio" ? "audio" : "one");
+  const workspace = tab === "labs" ? "vision" : tab === "nrml" ? model : undefined;
+  const [sampleWeek, setSampleWeek] = useState(preview ? data.week : null);
+  const [askTurns, setAskTurns] = useState(preview ? [] : data.askTurns || []);
+  const [askApproved, setAskApproved] = useState(false);
+  const [reports, setReports] = useState(preview ? [] : null);
+  const [historyError, setHistoryError] = useState("");
+  const [view, setView] = useState("upload");
+  const [selected, setSelected] = useState("");
+  const [askTopic, setAskTopic] = useState("");
+  useEffect(() => {
+    if (reports !== null || !["labs", "biomarkers"].includes(tab)) return;
+    let live = true;
+    setHistoryError("");
+    loadVisionHistory().then(result => {
+      if (!live) return;
+      if (result.error) setHistoryError(result.error);
+      else setReports(result.reports);
+    }).catch(() => { if (live) setHistoryError("Couldn’t load history. Refresh to try again."); });
+    return () => { live = false; };
+  }, [tab, reports]);
+  const [labContext, setLabContext] = useState(null);
+  const week = preview ? sampleWeek : data.week;
+  const day = week.at(-1);
+  const hasRecovery = today?.recoveryPercent != null ||
+    today?.sleepDebtMinutes != null || Boolean(today?.stressLevel);
+
+  function navigate(id) {
+    if (id !== "nrml") { setLabContext(null); setAskTopic(""); }
+    setTab(id);
+    window.scrollTo(0, 0);
+  }
+
   const domain =
     domains.find((item) => item.id === activeDomain) || domains[0] || null;
-  const activeInsight =
-    insights.find((item) => item.id === activeInsightId) ||
-    insights[0] ||
-    null;
   const displayName = user?.name || "Member";
   const initials = getInitials(displayName);
-  const todayMetrics = [
-    {
-      id: "rhr",
-      label: "Resting HR",
-      value: formatNumber(today?.restingHr),
-      unit: "bpm",
-      tone: "steady",
-      icon: "pulse",
-      seed: Number(today?.restingHr) || 52,
-    },
-    {
-      id: "hrv",
-      label: "HRV",
-      value: formatNumber(today?.hrvMs),
-      unit: "ms",
-      tone: "good",
-      icon: "wave",
-      seed: Number(today?.hrvMs) || 62,
-    },
-    {
-      id: "sleep",
-      label: "Sleep score",
-      value: formatNumber(today?.sleepScore),
-      unit: "/100",
-      tone: "good",
-      icon: "bars",
-      seed: Number(today?.sleepScore) || 84,
-    },
-    {
-      id: "strain",
-      label: "Strain room",
-      value: today?.strainRoom || "—",
-      unit: "",
-      tone: "watch",
-      icon: "bars",
-      seed: Number(today?.strain) || 8,
-    },
-    {
-      id: "stress",
-      label: "Stress",
-      value: today?.stressLevel || "—",
-      unit: "",
-      tone: statusTone(today?.stressLevel === "Elevated" ? "Watch" : "Steady"),
-      icon: "wave",
-      seed: 33,
-    },
-    {
-      id: "recovery",
-      label: "Recovery",
-      value:
-        today?.recoveryPercent != null
-          ? `${formatNumber(today.recoveryPercent)}%`
-          : today?.recoveryLabel || "—",
-      unit: "",
-      tone: "good",
-      icon: "pulse",
-      seed: Number(today?.recoveryPercent) || 78,
-    },
-  ];
-  const coachFocus = insights.slice(0, 3);
-  const featuredLabs = labPanels.slice(0, 2);
-
   const handleSignOut = async () => {
     await signOut();
     router.push("/login");
@@ -218,7 +109,7 @@ export default function AppShell({ user, data }) {
   };
 
   return (
-    <div className="nrmlss-app">
+    <div className="nrmlss-app" data-dev={process.env.NODE_ENV === "development" || undefined} data-nrml={workspace}>
       <aside className="app-sidebar">
         <div className="app-sidebar-top">
           <Link href="/" className="app-brand" aria-label="NRMLSS home">
@@ -227,7 +118,7 @@ export default function AppShell({ user, data }) {
             </span>
             <span className="app-brand-name">NRMLSS</span>
           </Link>
-          <p className="app-sidebar-eyebrow">Lab / Continuous monitoring</p>
+          <p className="app-sidebar-eyebrow">Personal health</p>
         </div>
 
         <nav className="app-sidebar-nav" aria-label="App">
@@ -236,7 +127,8 @@ export default function AppShell({ user, data }) {
               key={item.id}
               type="button"
               className={tab === item.id ? "is-active" : ""}
-              onClick={() => setTab(item.id)}
+              aria-current={tab === item.id ? "page" : undefined}
+              onClick={() => navigate(item.id)}
             >
               {item.label}
             </button>
@@ -251,13 +143,10 @@ export default function AppShell({ user, data }) {
               <span>{data?.deviceName || user?.email}</span>
             </div>
           </div>
-          <button
-            type="button"
-            className="app-sidebar-link"
-            onClick={handleSignOut}
-          >
-            Sign out
-          </button>
+          {!preview && (
+            <button className="app-sidebar-link" onClick={handleSignOut}>Sign out</button>
+          )}
+          <Link href="/nrml" className="app-sidebar-link">Model family</Link>
           <Link href="/nrmlss-lab" className="app-sidebar-link">
             About Lab
           </Link>
@@ -267,226 +156,70 @@ export default function AppShell({ user, data }) {
       <div className="app-main">
         <header className="app-topbar">
           <div>
-            <p className="app-topbar-kicker">{data?.dateLabel || "Today"}</p>
+            {!workspace && <p className="app-topbar-kicker">{data?.dateLabel || "Today"}</p>}
             <h1>
               {tab === "today" && "Today"}
               {tab === "recovery" && "Recovery"}
               {tab === "domains" && "Domains"}
-              {tab === "labs" && "Advanced Labs"}
-              {tab === "coach" && "Coach"}
+              {tab === "biomarkers" && "Biomarkers"}
+              {tab === "labs" && "NRML Vision"}
+              {tab === "nrml" && (model === "one" ? "Ask NRML" : model === "audio" ? "NRML Audio" : "NRML")}
             </h1>
+            {workspace && (
+              <p className="nrml-context">
+                {preview ? "Sample data" : data.dateLabel || "Today"} · {data.syncedLabel}
+              </p>
+            )}
           </div>
           <div className="app-topbar-meta">
-            <span className="app-pill">
-              {data?.syncedLabel || "Band sync pending"}
-            </span>
-            <button type="button" className="app-share-btn">
-              Share care summary
-            </button>
+            {!workspace && <span className="app-pill">{data.syncedLabel}</span>}
+            <CheckIn key={day.date} day={day}
+              onPreviewSave={preview ? values => setSampleWeek([
+                ...week.slice(0, -1), { date: day.date, values },
+              ]) : undefined}
+            />
+            {!preview && <button className="mobile-signout" onClick={handleSignOut}>Sign out</button>}
           </div>
         </header>
 
         <div className="app-content">
           {tab === "today" && (
             <section className="app-view app-today">
-              <div className="app-today-toolbar">
-                <div className="app-today-toolbar-actions">
-                  <div className="app-range-group" role="group" aria-label="Range">
-                    {TODAY_RANGES.map((range) => (
-                      <button
-                        key={range}
-                        type="button"
-                        className={
-                          todayRange === range
-                            ? "app-range-btn is-active"
-                            : "app-range-btn"
-                        }
-                        onClick={() => setTodayRange(range)}
-                      >
-                        {range}
-                      </button>
-                    ))}
-                  </div>
-                  <button
-                    type="button"
-                    className="app-btn app-btn--compact"
-                    onClick={() => setTab("coach")}
-                  >
-                    Ask Coach
-                  </button>
-                </div>
-              </div>
-
-              <div className="app-today-board">
-                <div className="app-today-metrics app-today-metrics--left">
-                  {todayMetrics.slice(0, 3).map((metric) => (
-                    <TodayMetricCard key={metric.id} metric={metric} />
+              <HealthOverview week={week} openModel={id => {
+                setModel(id);
+                navigate("nrml");
+              }} />
+              {preview && <p className="preview-note">Sample dashboard · Changes last until you reload. Only the original sample week can be used for a local demo.</p>}
+              {today?.summary && <article className="health-card">
+                <h2>{today.primaryActionTitle}</h2>
+                <p>{today.summary}</p>
+              </article>}
+              {insights.length > 0 && (
+                <article className="health-card">
+                  <h2>Today’s priorities</h2>
+                  {insights.map(item => (
+                    <details key={item.id}>
+                      <summary>{item.title} · {priorityLabel(item.priority)} priority</summary>
+                      <p>{item.body}</p>
+                    </details>
                   ))}
-                </div>
-
-                <article className="app-today-center">
-                  <div className="app-today-center-top">
-                    <p className="app-label">Readiness</p>
-                    <span className="app-chip app-chip--steady">
-                      {todayRange}
-                    </span>
-                  </div>
-
-                  <div className="app-today-readiness">
-                    <div
-                      className="app-today-ring"
-                      style={{
-                        "--readiness": Number(today?.readiness) || 0,
-                      }}
-                      aria-hidden="true"
-                    >
-                      <div className="app-today-ring-core">
-                        <strong>
-                          {today?.readiness != null
-                            ? formatNumber(today.readiness)
-                            : "—"}
-                        </strong>
-                        <span>%</span>
-                      </div>
-                    </div>
-                    <div className="app-today-center-copy">
-                      <h3>
-                        {today?.primaryActionTitle || "Review today’s plan"}
-                      </h3>
-                      <p>
-                        {today?.summary ||
-                          "Pair your band and sync to see today’s readiness."}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div
-                    className="app-domain-switcher"
-                    role="tablist"
-                    aria-label="Domain focus"
-                  >
-                    {domains.slice(0, 6).map((item) => (
-                      <button
-                        key={item.id}
-                        type="button"
-                        role="tab"
-                        aria-selected={activeDomain === item.id}
-                        className={
-                          activeDomain === item.id
-                            ? "app-domain-switch is-active"
-                            : "app-domain-switch"
-                        }
-                        onClick={() => setActiveDomain(item.id)}
-                        title={item.title}
-                      >
-                        <span
-                          className={`app-domain-switch-mark app-dot--${statusTone(item.status)}`}
-                        >
-                          {domainInitial(item.title)}
-                        </span>
-                        <span className="app-domain-switch-label">
-                          {item.title.split(" ")[0]}
-                        </span>
-                      </button>
-                    ))}
-                  </div>
                 </article>
-
-                <div className="app-today-metrics app-today-metrics--right">
-                  {todayMetrics.slice(3).map((metric) => (
-                    <TodayMetricCard key={metric.id} metric={metric} />
-                  ))}
-                </div>
-              </div>
-
-              <div className="app-today-bottom">
-                <article className="app-today-rail-card">
-                  <div className="app-panel-head">
-                    <h2>Coach focus</h2>
-                    <button
-                      type="button"
-                      className="app-text-link"
-                      onClick={() => setTab("coach")}
-                    >
-                      View all
-                    </button>
-                  </div>
-                  {coachFocus.length ? (
-                    <ul className="app-today-coach-list">
-                      {coachFocus.map((item, index) => (
-                        <li key={item.id}>
-                          <button
-                            type="button"
-                            className="app-today-coach-item"
-                            onClick={() => {
-                              setActiveInsightId(item.id);
-                              setTab("coach");
-                            }}
-                          >
-                            <span className="app-coach-index">
-                              {String(index + 1).padStart(2, "0")}
-                            </span>
-                            <span>
-                              <strong>{item.title}</strong>
-                              <small>
-                                {item.tag} · {priorityLabel(item.priority)}
-                              </small>
-                            </span>
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <p className="app-today-empty">
-                      Coach priorities appear after your first sync.
-                    </p>
-                  )}
-                </article>
-
-                <article className="app-today-rail-card">
-                  <div className="app-panel-head">
-                    <h2>Labs</h2>
-                    <button
-                      type="button"
-                      className="app-text-link"
-                      onClick={() => setTab("labs")}
-                    >
-                      View all
-                    </button>
-                  </div>
-                  {featuredLabs.length ? (
-                    <ul className="app-today-lab-list">
-                      {featuredLabs.map((panel) => (
-                        <li key={panel.id}>
-                          <button
-                            type="button"
-                            className="app-today-lab-item"
-                            onClick={() => setTab("labs")}
-                          >
-                            <span className="app-today-lab-mark">
-                              {panel.count}
-                            </span>
-                            <span>
-                              <strong>{panel.title}</strong>
-                              <small>{panel.status}</small>
-                            </span>
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <p className="app-today-empty">
-                      Advanced Labs panels will show here once available.
-                    </p>
-                  )}
-                </article>
-              </div>
+              )}
+              {today?.stressLevel && <p>Stress · {today.stressLevel}</p>}
             </section>
           )}
 
           {tab === "recovery" && (
             <section className="app-view app-recovery">
-              <div className="app-grid-3">
+              <article className="health-card">
+                <h2>Sleep and energy</h2>
+                <p>Today’s check-in · {day.values.sleepHours == null ? "Sleep not recorded" : `${day.values.sleepHours} hours of sleep`} · {day.values.energy == null ? "Energy not recorded" : `Energy ${day.values.energy}/10`}</p>
+                <button className="app-btn" onClick={() => {
+                  setModel("pulse");
+                  navigate("nrml");
+                }}>Review sleep with NRML Pulse</button>
+              </article>
+              {hasRecovery && <div className="app-grid-3">
                 <article className="app-stat-card">
                   <p className="app-label">Overnight recovery</p>
                   <strong>
@@ -506,16 +239,16 @@ export default function AppShell({ user, data }) {
                   <span>Rolling recovery balance</span>
                 </article>
                 <article className="app-stat-card">
-                  <p className="app-label">Stress residue</p>
+                  <p className="app-label">Stress level</p>
                   <strong>{today?.stressLevel || "—"}</strong>
                   <span>Latest stress stream reading</span>
                 </article>
-              </div>
+              </div>}
 
               <article className="app-panel app-timeline-panel">
                 <div className="app-panel-head">
                   <h2>Last 24 hours</h2>
-                  <span className="app-chip">Unified view</span>
+                  <span className="app-chip">UTC</span>
                 </div>
                 <div className="app-timeline">
                   {timeline.length ? (
@@ -533,7 +266,7 @@ export default function AppShell({ user, data }) {
                       <span>—</span>
                       <div>
                         <strong>No timeline yet</strong>
-                        <p>Events appear after your band starts syncing.</p>
+                        <p>No events recorded in the last 24 hours.</p>
                       </div>
                     </div>
                   )}
@@ -611,16 +344,20 @@ export default function AppShell({ user, data }) {
                       <button
                         type="button"
                         className="app-btn"
-                        onClick={() => setTab("labs")}
+                        onClick={() => navigate("labs")}
                       >
                         View related labs
                       </button>
                       <button
                         type="button"
                         className="app-btn-ghost"
-                        onClick={() => setTab("coach")}
+                        onClick={() => {
+                          setModel(domain.id === "sleep" || domain.id === "heart" ? "pulse" :
+                            domain.id === "fitness" ? "motion" : "one");
+                          navigate("nrml");
+                        }}
                       >
-                        Ask coach
+                        Explore NRML
                       </button>
                     </div>
                   </article>
@@ -635,28 +372,37 @@ export default function AppShell({ user, data }) {
             </section>
           )}
 
-          {tab === "labs" && (
-            <section className="app-view app-labs">
+          {historyError && ["labs","biomarkers"].includes(tab) && <p role="alert">{historyError}</p>}
+          <div hidden={tab !== "biomarkers"}>
+            {reports ? <Biomarkers reports={reports} week={week} preview={preview}
+              weeklyChat={data.enabledModels.includes("one") && (!preview || sampleWeek === data.week)}
+              openReport={id => {
+                setView(id ? "history" : "upload");
+                setSelected(id || "");
+                navigate("labs");
+              }}
+              ask={(topic, context) => {
+                setAskTopic(topic);
+                setLabContext(context);
+                setModel("one");
+                navigate("nrml");
+              }} /> : !historyError && <p role="status">Loading biomarkers…</p>}
+          </div>
+          <div hidden={tab !== "labs"}>
+            <NrmlVision onBiomarkers={() => navigate("biomarkers")} reports={reports} setReports={setReports} selected={selected} setSelected={setSelected}
+              view={view} setView={setView} active={tab === "labs"} preview={preview} userName={user?.name} localVision={localVision} onAsk={context => {
+              setLabContext(context);
+              setModel("one");
+              navigate("nrml");
+            }}>
+              <section className="app-view app-labs">
               <article className="app-panel app-labs-hero">
                 <div className="app-panel-head">
                   <h2>Advanced Labs</h2>
-                  <span className="app-chip">100+ biomarkers</span>
                 </div>
-                <p>
-                  Pair continuous Band signals with clinical panels so trends
-                  get a ground truth — not a one-off PDF, and not raw sensor
-                  noise.
-                </p>
+                <p>Browse available panels and the biomarkers they cover.</p>
                 <div className="app-domain-actions">
-                  <Link
-                    href="/waitlist/nrmlss-band-4?mode=preorder"
-                    className="app-btn"
-                  >
-                    Schedule next draw
-                  </Link>
-                  <button type="button" className="app-btn-ghost">
-                    Share care summary
-                  </button>
+                  <Link href="/nrmlss-lab" className="app-btn">Explore NRMLSS Lab</Link>
                 </div>
               </article>
 
@@ -682,98 +428,16 @@ export default function AppShell({ user, data }) {
                   </article>
                 ))}
               </div>
-            </section>
-          )}
+              </section>
+            </NrmlVision>
+          </div>
 
-          {tab === "coach" && (
-            <section className="app-view app-coach">
-              <div className="app-coach-context">
-                <div>
-                  <p className="app-label">Readiness</p>
-                  <strong>
-                    {today?.readiness != null
-                      ? `${formatNumber(today.readiness)}%`
-                      : "—"}
-                  </strong>
-                </div>
-                <div>
-                  <p className="app-label">Recovery</p>
-                  <strong>{today?.recoveryLabel || "—"}</strong>
-                </div>
-                <div>
-                  <p className="app-label">Sleep debt</p>
-                  <strong>
-                    {today?.sleepDebtMinutes != null
-                      ? `${formatNumber(today.sleepDebtMinutes)}m`
-                      : "—"}
-                  </strong>
-                </div>
-                <div>
-                  <p className="app-label">Strain room</p>
-                  <strong>{today?.strainRoom || "—"}</strong>
-                </div>
-              </div>
-
-              <div className="app-coach-layout">
-                <aside className="app-coach-rail" aria-label="Coach priorities">
-                  <div className="app-coach-rail-head">
-                    <p className="app-label">Today’s plan</p>
-                    <span>
-                      {insights.length
-                        ? `${insights.length} priorit${insights.length === 1 ? "y" : "ies"}`
-                        : "Waiting"}
-                    </span>
-                  </div>
-
-                  {insights.length ? (
-                    <div className="app-coach-rail-list">
-                      {insights.map((action, index) => {
-                        const isActive = activeInsight?.id === action.id;
-                        return (
-                          <button
-                            key={action.id}
-                            type="button"
-                            className={`app-coach-rail-item${isActive ? " is-active" : ""}`}
-                            onClick={() => setActiveInsightId(action.id)}
-                          >
-                            <span className="app-coach-index">
-                              {String(index + 1).padStart(2, "0")}
-                            </span>
-                            <span className="app-coach-rail-copy">
-                              <strong>{action.title}</strong>
-                              <span>
-                                {action.tag}
-                                {" · "}
-                                {priorityLabel(action.priority)}
-                              </span>
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  ) : (
-                    <div className="app-coach-empty">
-                      <strong>Waiting on signal</strong>
-                      <p>
-                        Priorities appear once readiness and domain status are
-                        available.
-                      </p>
-                    </div>
-                  )}
-                </aside>
-
-                <article className="app-coach-stage app-coach-stage--chat">
-                  <CoachChat
-                    today={today}
-                    insights={insights}
-                    domains={domains}
-                    displayName={displayName}
-                    activeInsight={activeInsight}
-                  />
-                </article>
-              </div>
-            </section>
-          )}
+          <div hidden={tab !== "nrml"}>
+            <NrmlWorkspace active={tab === "nrml"} audioEnabled={localVision} askTopic={askTopic} preview={preview} week={week} enabledModels={preview && sampleWeek !== data.week ? [] : data.enabledModels}
+              model={model} setModel={setModel} askTurns={askTurns} setAskTurns={setAskTurns} askApproved={askApproved}
+              setAskApproved={setAskApproved} userName={user?.name} labContext={labContext}
+              onLeaveReport={() => { setLabContext(null); setAskTopic(""); }} onBackToLabs={() => navigate("labs")} />
+          </div>
         </div>
       </div>
 
@@ -783,7 +447,8 @@ export default function AppShell({ user, data }) {
             key={item.id}
             type="button"
             className={tab === item.id ? "is-active" : ""}
-            onClick={() => setTab(item.id)}
+            aria-current={tab === item.id ? "page" : undefined}
+            onClick={() => navigate(item.id)}
           >
             {item.label}
           </button>
