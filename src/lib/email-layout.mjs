@@ -17,7 +17,7 @@ export function escapeHtml(value) {
 const sans = "Arial,Helvetica,sans-serif";
 const serif = "Georgia,'Times New Roman',Times,serif";
 
-export function wrapEmail({ preview, heading, bodyHtml, origin = publicSiteUrl() }) {
+export function wrapEmail({ preview, heading, bodyHtml, origin = publicSiteUrl(), footer = "Research and product updates. Not medical advice." }) {
   const logo = `${origin}/email/logo-v2.png`;
   return `<!DOCTYPE html>
 <html lang="en">
@@ -48,7 +48,7 @@ export function wrapEmail({ preview, heading, bodyHtml, origin = publicSiteUrl()
         <tr>
           <td style="padding:36px 0 0;border-top:1px solid #eeeeee;font-family:${sans};font-size:12px;line-height:1.6;color:#888888;">
             <a href="${origin}" style="color:#111111;text-decoration:none;">nrmlsss.com</a><br>
-            Research and product updates. Not medical advice.
+            ${escapeHtml(footer)}
           </td>
         </tr>
       </table>

@@ -3,7 +3,6 @@ import { drizzleAdapter } from "@better-auth/drizzle-adapter";
 import { nextCookies } from "better-auth/next-js";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import { emailOTP } from "better-auth/plugins/email-otp";
-import { after } from "next/server";
 
 import { db } from "@/db";
 import * as schema from "@/db/schema";
@@ -16,14 +15,16 @@ const loginCodes = emailOTP({
   storeOTP: "hashed",
   async sendVerificationOTP({ email, otp, type }) {
     if (type !== "sign-in") return;
-    // Keep delivery time out of the response for both known and unknown addresses.
-    after(async () => {
-      try {
-        await sendLoginEmail(email, otp);
-      } catch (error) {
-        console.error("Login email delivery failed.", error.message);
-      }
-    });
+    // Both new and returning users receive a code. Confirm provider acceptance
+    // before moving the browser to verification.
+    try {
+      await sendLoginEmail(email, otp);
+    } catch {
+      console.error("Resend could not accept the sign-in email.");
+      throw new APIError("SERVICE_UNAVAILABLE", {
+        code: "CODE_DELIVERY_FAILED", message: "Unable to send the sign-in email.",
+      });
+    }
   },
 });
 

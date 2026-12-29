@@ -8,12 +8,12 @@ import { appAccess } from "@/db/schema";
 import { currentSession } from "@/lib/app-access";
 import { isReviewer, reviewerEmail } from "@/lib/access-policy.mjs";
 import { sendEmail } from "@/lib/resend.mjs";
-import { publicSiteUrl } from "@/lib/email-layout.mjs";
+import { accessEmail } from "@/lib/access-email.mjs";
 
-function notify(to, subject, text) {
+function notify(to, status, name) {
   after(async () => {
     try {
-      await sendEmail({ to, subject, text }, "app access");
+      await sendEmail({ to, ...accessEmail(status, name) }, "app access");
     } catch {
       console.error("Access notification failed. Check the access dashboard.");
     }
@@ -29,8 +29,7 @@ export async function requestAccess(previous, form) {
   try {
     const [created] = await db.insert(appAccess).values({ userId: user.id, email: user.email, name })
       .onConflictDoNothing().returning({ id: appAccess.userId });
-    if (created) notify(reviewerEmail, "New NRMLSS access request",
-      `A verified member has requested app access. Review the request at ${publicSiteUrl()}/app/access`);
+    if (created) notify(reviewerEmail, "pending");
   } catch {
     return "We couldn’t save your request. Please try again.";
   }
@@ -47,11 +46,9 @@ export async function reviewAccess(previous, form) {
   try {
     const [changed] = await db.update(appAccess).set({ status, reviewedAt: new Date() })
       .where(and(eq(appAccess.userId, userId), eq(appAccess.status, status === "revoked" ? "approved" : "pending")))
-      .returning({ email: appAccess.email });
+      .returning({ email: appAccess.email, name: appAccess.name });
     if (!changed) return "Already reviewed. Refresh this page.";
-    const message = status === "approved" ? `Your request was approved. Sign in at ${publicSiteUrl()}/login`
-      : status === "revoked" ? "Your NRMLSS app access has been revoked." : "Your NRMLSS access request was declined.";
-    notify(changed.email, "NRMLSS app access update", message);
+    notify(changed.email, status, changed.name);
   } catch {
     return "Couldn’t save this decision. Please try again.";
   }

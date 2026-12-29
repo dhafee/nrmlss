@@ -29,3 +29,11 @@ test("sign-in delivery uses server configuration and keeps the code out of the s
   await assert.rejects(sendLoginEmail("user@example.com", "012345"), /not configured/);
   assert.equal(send.mock.callCount(), 2);
 });
+
+test("only a rate limit prompts the user to wait a minute", async () => {
+  const { codeRequestError } = await import("../src/lib/code-request.mjs");
+  assert.match(codeRequestError({ status: 429 }), /Wait a minute/);
+  assert.match(codeRequestError({ status: 503, code: "CODE_DELIVERY_FAILED" }), /send the email/);
+  assert.match(codeRequestError({ status: 403 }), /blocked/);
+  assert.match(codeRequestError({ status: 500 }), /unavailable/);
+});

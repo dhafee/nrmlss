@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
+import { codeRequestError } from "@/lib/code-request.mjs";
 import { authClient, signIn } from "@/lib/auth-client";
 
 export default function AuthForm({ mode = "login", allowCode = false, codeMinutes }) {
@@ -41,7 +42,7 @@ export default function AuthForm({ mode = "login", allowCode = false, codeMinute
         }
         const result = await authClient.emailOtp.sendVerificationOtp({ email: address, type: "sign-in" });
         if (result.error) {
-          setError("Couldn’t request a code. Please wait a minute and try again.");
+          setError(codeRequestError(result.error));
           return;
         }
         changeStep("verify");
@@ -102,6 +103,14 @@ export default function AuthForm({ mode = "login", allowCode = false, codeMinute
         {loading ? "Please wait…" : step === "request" ? "Email me a code" : "Verify code"}
       </button>
 
+      {step === "request" && (
+        <button className="auth-inline" type="button" disabled={loading}
+          onClick={event => {
+            if (event.currentTarget.form.reportValidity()) changeStep("verify");
+          }}>
+          I already have a code
+        </button>
+      )}
       {step === "verify" && (
         <button className="auth-inline" type="button" disabled={loading || cooldown > 0}
           onClick={() => submit("request")}>
