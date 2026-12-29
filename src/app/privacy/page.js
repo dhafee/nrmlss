@@ -11,8 +11,8 @@ const sections = [
     id: "account",
     title: "Your account",
     body: <>
-      <p>You can browse our website without signing in. When you create an account, we use your name and email address to identify you and give you access to your dashboard.</p>
-      <p>We use session cookies to keep you signed in. Session records may include your IP address and browser details. If you use a password, we store a hash of it. Where email sign-in is enabled, we use Resend to deliver a temporary code to your email address.</p>
+      <p>You can browse our website without signing in. When you request app access, we store your name, verified email address, request status and review dates. Our team uses these details to review your request and manage dashboard access.</p>
+      <p>We use session cookies to keep you signed in. Session records may include your IP address and browser details. If you use a password, we store a hash of it. We use Resend to deliver temporary sign-in codes and access decisions.</p>
     </>,
   },
   {

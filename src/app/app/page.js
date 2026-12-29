@@ -1,10 +1,12 @@
+import { requireAccess } from "@/lib/app-access";
+import { isReviewer } from "@/lib/access-policy.mjs";
 import { Instrument_Serif } from "next/font/google";
 import { headers } from "next/headers";
-import { redirect } from "next/navigation";
+
 
 import AppShell from "@/components/AppShell/AppShell";
 import { getAppDashboardData } from "@/lib/app-data";
-import { auth } from "@/lib/auth";
+
 import { localVisionEnabled } from "@/lib/nrml-gateway.mjs";
 import "@/components/AppShell/AppShell.css";
 
@@ -23,18 +25,14 @@ export const metadata = {
 
 export default async function AppPage({ searchParams }) {
   const h = await headers();
-  const session = await auth.api.getSession({ headers: h });
-
-  if (!session) {
-    redirect("/login");
-  }
+  const session = await requireAccess();
 
   const { tab } = await searchParams;
   const data = await getAppDashboardData(session.user.id);
 
   return (
     <main className={instrumentSerif.variable}>
-      <AppShell initialTab={tab === "cell" || (tab === "visual" && process.env.NODE_ENV === "development") ? tab : "nrml"} user={session.user} data={data} localVision={localVisionEnabled(h)} />
+      <AppShell reviewer={isReviewer(session.user)} initialTab={tab === "cell" || (tab === "visual" && process.env.NODE_ENV === "development") ? tab : "nrml"} user={session.user} data={data} localVision={localVisionEnabled(h)} />
     </main>
   );
 }

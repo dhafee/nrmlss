@@ -39,7 +39,7 @@ function getInitials(name = "") {
   return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
 }
 
-export default function AppShell({ user, data, preview = false, initialTab = "nrml", localVision = false }) {
+export default function AppShell({ user, data, reviewer = false, preview = false, initialTab = "nrml", localVision = false }) {
   const router = useRouter();
 
 
@@ -119,6 +119,7 @@ export default function AppShell({ user, data, preview = false, initialTab = "nr
           {!preview && (
             <button className="app-sidebar-link" onClick={handleSignOut}>Sign out</button>
           )}
+          {reviewer && <Link href="/app/access" className="app-sidebar-link">Access requests</Link>}
           <Link href="/nrml" className="app-sidebar-link">Model family</Link>
           <Link href="/research" className="app-sidebar-link">Research journal</Link>
         </div>

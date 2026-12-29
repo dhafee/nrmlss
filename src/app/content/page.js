@@ -1,9 +1,10 @@
-import { headers } from "next/headers";
-import { redirect } from "next/navigation";
+import { requireAccess } from "@/lib/app-access";
+
+
 import Link from "next/link";
 
 import IgPostCard from "@/components/IgPostCard/IgPostCard";
-import { auth } from "@/lib/auth";
+
 import "./content.css";
 
 export const metadata = {
@@ -327,13 +328,7 @@ const posts = [
 ];
 
 export default async function ContentStudioPage() {
-  const session = await auth.api.getSession({
-    headers: await headers(),
-  });
-
-  if (!session) {
-    redirect("/login");
-  }
+  await requireAccess();
 
   return (
     <main className="content-studio">

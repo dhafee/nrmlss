@@ -203,3 +203,20 @@
 .auth-page .auth-error {
   color: #903626;
 }
+
+.auth-hint + .auth-form { margin-top: 1.25rem; }
+.access-links, .review-actions, .access-review article {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .7rem;
+}
+.access-links { margin-top: 1.5rem; }
+.access-links a { font-size: .92rem; text-decoration: underline; }
+.auth-page .access-review { width: min(100%, 48rem); font-family: var(--font-host-grotesk), sans-serif; overflow-wrap: anywhere; }
+.access-review h2 { margin: 2rem 0 .7rem; font: 500 1.25rem/1.2 var(--font-host-grotesk),sans-serif; letter-spacing: -.03em; text-transform: capitalize; }
+.access-review article { padding: 1rem 0; border-top: 1px solid var(--auth-line); }
+.review-actions button { padding: .8rem 1.15rem; border-radius: 3rem; border: 1px solid var(--auth-line); background: white; cursor: pointer; }
+.review-actions button[value="approved"] { background: #111; color: white; }
+.review-actions button:disabled { opacity: .6; }

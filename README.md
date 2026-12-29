@@ -26,7 +26,7 @@ Use `npm run ai:run -- <command> [arguments]` for AI tools. The launcher checks 
 
 ### Auth + database
 
-Local Postgres database `nrmlss` with Better Auth (email/password) and Drizzle.
+Local Postgres database `nrmlss` with Better Auth (email codes) and Drizzle.
 
 1. Ensure Postgres is running on `localhost:5432`
 2. Copy env values from `.env` (already created locally):
@@ -42,8 +42,8 @@ pnpm db:push
 4. Visit:
    - [/signup](http://localhost:3000/signup)
    - [/login](http://localhost:3000/login)
-   - [/app](http://localhost:3000/app) (requires session)
-   - [/content](http://localhost:3000/content) (private IG post studio, requires session)
+   - [/app](http://localhost:3000/app) (requires approval)
+   - [/content](http://localhost:3000/content) (private IG post studio, requires approval)
 
 Useful scripts:
 
@@ -59,13 +59,13 @@ Product schema notes live in [`src/db/SCHEMA.md`](src/db/SCHEMA.md).
 
 Set `RESEND_API_KEY` in the server's untracked `.env.local` or deployment secrets and restart Next.js. The default sender is `NRMLSS <noreply@nrmlsss.com>`. Set `RESEND_FROM_EMAIL` to override it with an address on a [verified Resend domain](https://resend.com/docs/dashboard/domains/introduction). Keep both variables server-side.
 
-With a key configured, existing accounts can request a six-digit code at `/login`. Codes expire after five minutes and allow three attempts. On the first code login for an unverified account, Better Auth removes its previous password and revokes other sessions. Future sign-ins for that account use email codes. Accounts that already verified their email retain their password.
+Email codes are required for new sign-ins. With Resend configured, visit `/signup` to verify an address and request app access. Codes expire after five minutes and allow three attempts. Returning members can use `/login`. The app, development preview, content studio and dashboard actions require an approved, verified account. Existing members must also request access.
 
-Without a key, login uses passwords. For local demos, open `/app/preview` directly. The seeded `.test` address cannot receive public email.
+Sign in at `/app/access` with the verified reviewer address `info@nrmlsss.com` to approve, decline or revoke access. Review actions take effect on subsequent server requests. Email notifications are best effort. The reviewer inbox controls access, so restrict mailbox access accordingly.
 
 ### Contact form
 
-The package build runs both form SQL scripts on Vercel production only, after Next builds. This requires a reachable PostgreSQL DATABASE_URL and permission to create missing tables and indexes. If setup fails, check the build log for the database error code. Custom build commands that skip the package build must run both SQL files separately. Preview environments need separate setup.
+The package build runs the form and approval migrations on Vercel production only, after Next builds. This requires a reachable PostgreSQL DATABASE_URL and permission to create missing tables and indexes. If setup fails, check the build log for the database error code. Custom build commands that skip the package build must run the migration step separately. If public.user is absent, the migration initializes the app schema from the Drizzle baseline inside the same transaction. It leaves neon_auth untouched. Preview environments need separate setup.
 
 `/touchpoint` saves inquiries to the separate `contact_inquiry` table. Use `scripts/contact-inquiry.sql` to add only this table and its index to an existing database, or use the normal Drizzle setup. Review messages in Drizzle Studio with `pnpm db:studio`. Repeated messages and more than three inquiries from one email address in ten minutes are blocked.
 

@@ -2,7 +2,7 @@
 
 import { execFile } from "node:child_process";
 import { headers } from "next/headers";
-import { auth } from "@/lib/auth";
+import { approvedSession } from "@/lib/app-access";
 import { visualAllowed, visualInput } from "@/lib/visual.mjs";
 
 let running = false;
@@ -10,7 +10,7 @@ let running = false;
 export async function generateVisual(preview, prompt, style, size) {
   const h = await headers();
   if (!visualAllowed(h, process.env.NODE_ENV)) return { error: "Open NRML Visual on localhost." };
-  if (preview !== true && !(await auth.api.getSession({ headers: h }))) return { error: "Sign in again to continue." };
+  if (!(await approvedSession())) return { error: "Sign in again to continue." };
   const input = visualInput(prompt, style, size);
   if (!input) return { error: "Enter a subject of up to 350 characters and choose a style." };
   if (running) return { error: "Another image is rendering. Try again once it finishes." };

@@ -10,7 +10,7 @@ import * as schema from "@/db/schema";
 import { emailLoginEnabled, loginCodeMinutes, sendLoginEmail } from "./login-email.mjs";
 
 const loginCodes = emailOTP({
-  disableSignUp: true,
+  disableSignUp: false,
   expiresIn: loginCodeMinutes * 60,
   allowedAttempts: 3,
   storeOTP: "hashed",
@@ -37,12 +37,13 @@ export const auth = betterAuth({
     schema,
   }),
   emailAndPassword: {
-    enabled: true,
+    enabled: false,
+    disableSignUp: true,
   },
   user: {
     additionalFields: {},
   },
-  // Only expose the email-code endpoints needed for existing-account sign-in.
+  // Only expose the email-code endpoints needed for verified access requests and sign-in.
   disabledPaths: [
     "/email-otp/check-verification-otp", "/email-otp/verify-email",
     "/email-otp/request-password-reset", "/forget-password/email-otp",

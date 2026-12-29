@@ -750,3 +750,12 @@ export const siteSignup = pgTable("site_signup", {
   product: text("product").notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 }, table => [uniqueIndex("site_signup_unique").on(table.email, table.kind, table.product)]);
+
+export const appAccess = pgTable("app_access", {
+  userId: text("user_id").primaryKey().references(() => user.id, { onDelete: "cascade" }),
+  email: text("email").notNull(),
+  name: text("name").notNull(),
+  status: text("status").notNull().default("pending"),
+  requestedAt: timestamp("requested_at", { withTimezone: true }).defaultNow().notNull(),
+  reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+});

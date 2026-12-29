@@ -8,7 +8,7 @@ import { sql } from "drizzle-orm";
 import { db } from "@/db";
 import { dailySnapshot } from "@/db/schema";
 import { deleteVisionReport, insertVisionReport, readVisionHistory } from "@/db/vision.mjs";
-import { auth } from "@/lib/auth";
+import { approvedSession } from "@/lib/app-access";
 import { clearAskTurns, getAskTurns, getWeeklySnapshots, saveAskTurn } from "@/lib/app-data";
 import { buildWeek, metrics, modelReadings, parseCheckIn } from "@/lib/health-signals.mjs";
 import { sampleWeek } from "@/lib/sample-week.mjs";
@@ -18,16 +18,16 @@ import { markerAnswer } from "@/lib/audio-analysis.mjs";
 import { answerQuestion, safetyResponse } from "@/lib/ask-nrml.mjs";
 import { anatomyRegions, cleanReading, labSuggestions, markers, sampleReport } from "@/lib/vision.mjs";
 
-async function localPermission(consent, preview) {
+async function localPermission(consent) {
   const h = await headers();
   if (consent !== true || !localVisionEnabled(h) || h.get("origin") !== `http://${h.get("host")}`) return false;
-  return preview || Boolean(await auth.api.getSession({ headers: h }));
+  return Boolean(await approvedSession());
 }
 
 export async function checkLabPage(input) {
   const sample = [1, 2].includes(input?.example);
   const page = input?.page;
-  if (!await localPermission(input?.consent, sample) || !Number.isInteger(page) || page < 1 || page > 20) {
+  if (!await localPermission(input?.consent) || !Number.isInteger(page) || page < 1 || page > 20) {
     return { error: "Sign in locally and approve this page to use MedGemma." };
   }
   let content;
@@ -63,7 +63,7 @@ export async function readMedicalImage(input) {
   const sample = input?.example === 1;
   // Local Vision already requires development on this Mac. The image stays on
   // this computer and is not saved.
-  if (!await localPermission(input?.consent, sample || process.env.NODE_ENV === "development")) {
+  if (!await localPermission(input?.consent)) {
     return { error: "The local reader is unavailable for this image." };
   }
   const question = typeof input?.question === "string" ? input.question.trim() : "";
@@ -93,7 +93,7 @@ export async function readMedicalImage(input) {
 
 export async function locateAnatomy(input) {
   const sample = input?.example === 1;
-  if (!await localPermission(input?.consent, sample || process.env.NODE_ENV === "development")) {
+  if (!await localPermission(input?.consent)) {
     return { error: "The local reader is unavailable for this image." };
   }
   if (!pngPayload(input?.image)) return { error: "Choose a smaller JPG or PNG." };
@@ -110,7 +110,7 @@ export async function locateAnatomy(input) {
 export async function compareMedicalImages(input) {
   const sample = input?.example === 1;
   const samplePrior = input?.priorExample === 1;
-  if (!await localPermission(input?.consent, (sample && samplePrior) || process.env.NODE_ENV === "development")) {
+  if (!await localPermission(input?.consent)) {
     return { error: "The local reader is unavailable for this comparison." };
   }
   const question = typeof input?.question === "string" ? input.question.trim() : "";
@@ -142,7 +142,7 @@ export async function compareMedicalImages(input) {
 // Only choose among known test names. Values and the lab conversation stay in
 // the browser; the model never writes the figures or the medical explanation.
 export async function selectLabTests({ consent, preview, question, keys }) {
-  if (!await localPermission(consent, preview === true) || typeof question !== "string"
+  if (!await localPermission(consent) || typeof question !== "string"
       || !question.trim() || question.length > 500 || !Array.isArray(keys)
       || !keys.length || keys.length > Object.keys(markers).length
       || !keys.every(key => typeof key === "string" && Object.hasOwn(markers, key))) return null;
@@ -184,13 +184,13 @@ function cleanQuestion(question) {
 }
 
 export async function loadVisionHistory() {
-  const session = await auth.api.getSession({ headers: await headers() });
+  const session = await approvedSession();
   if (!session) return { error: "Sign in again to view your reports." };
   return { reports: await readVisionHistory(db, session.user.id) };
 }
 
 export async function saveVisionReport(input) {
-  const session = await auth.api.getSession({ headers: await headers() });
+  const session = await approvedSession();
   if (!session) return { error: "Sign in again to save results." };
   if (input?.confirmed !== true) return { error: "Review your results first." };
   const report = await insertVisionReport(db, session.user.id, input);
@@ -198,7 +198,7 @@ export async function saveVisionReport(input) {
 }
 
 export async function removeVisionReport(id) {
-  const session = await auth.api.getSession({ headers: await headers() });
+  const session = await approvedSession();
   if (!session) return { error: "Sign in again to remove results." };
   if (typeof id !== "string" || id.length !== 36 || !await deleteVisionReport(db, session.user.id, id)) {
     return { error: "Report unavailable. Refresh and try again." };
@@ -207,7 +207,7 @@ export async function removeVisionReport(id) {
 }
 
 export async function saveCheckIn(date, fields) {
-  const session = await auth.api.getSession({ headers: await headers() });
+  const session = await approvedSession();
   if (!session) return { error: "Sign in again to save your check-in." };
   if (date !== new Date().toISOString().slice(0, 10)) {
     return { error: "The day changed. Refresh before saving." };
@@ -229,7 +229,7 @@ export async function saveCheckIn(date, fields) {
 }
 
 export async function askNrml({ model, question, approvedReadings, consent }) {
-  const session = await auth.api.getSession({ headers: await headers() });
+  const session = await approvedSession();
   if (!session) return { error: "Sign in again to request a summary." };
   const config = gatewayConfig();
   const text = cleanQuestion(question);
@@ -264,7 +264,7 @@ export async function askNrml({ model, question, approvedReadings, consent }) {
 }
 
 export async function clearAskHistory() {
-  const session = await auth.api.getSession({ headers: await headers() });
+  const session = await approvedSession();
   if (!session) return { error: "Sign in again to clear this conversation." };
   await clearAskTurns(session.user.id);
   revalidatePath("/app");
@@ -274,7 +274,7 @@ export async function clearAskHistory() {
 // The development demo uses only the original server-generated sample week.
 export async function askSample(question, consent, previous) {
   const text = cleanQuestion(question);
-  if (!localDemoEnabled() || consent !== true || !text || text.length > 500) {
+  if (!await approvedSession() || !localDemoEnabled() || consent !== true || !text || text.length > 500) {
     return { error: "Sample request unavailable." };
   }
   try {
@@ -302,7 +302,7 @@ export async function askScholar({ question, preview }) {
     return { error: "Ask a shorter research question." };
   }
   if (h.get("origin") !== `http://${h.get("host")}`) return { error: "Open Scholar on the local development server." };
-  if (!preview && !await auth.api.getSession({ headers: h })) return { error: "Sign in locally to use Scholar." };
+  if (!await approvedSession()) return { error: "Sign in locally to use Scholar." };
   const warning = safetyResponse(text);
   if (warning) return { summary: warning, safety: true, papers: [], sources: [] };
   return searchScholar(text, localVisionEnabled(h) ? (question, passages) =>
@@ -317,7 +317,7 @@ export async function askAtlas({ question, preview }) {
     return { error: "Ask a shorter Atlas question." };
   }
   if (h.get("origin") !== `http://${h.get("host")}`) return { error: "Open Atlas on the local development server." };
-  if (!preview && !await auth.api.getSession({ headers: h })) return { error: "Sign in locally to use Atlas." };
+  if (!await approvedSession()) return { error: "Sign in locally to use Atlas." };
   const warning = safetyResponse(text);
   if (warning) return { summary: warning, safety: true, places: [], coverage: [], sources: [] };
   return searchAtlas(text, localVisionEnabled(h) ? (question, passages) =>
@@ -326,7 +326,7 @@ export async function askAtlas({ question, preview }) {
 
 export async function transcribeVoice(pcm) {
   const h = await headers();
-  if (!localVisionEnabled(h) || h.get("origin") !== "http://" + h.get("host")) {
+  if (!await approvedSession() || !localVisionEnabled(h) || h.get("origin") !== "http://" + h.get("host")) {
     return { error: "Open NRML Audio on the local development server." };
   }
   if (typeof pcm !== "string" || pcm.length < 10668 || pcm.length > 853336) {
@@ -346,7 +346,7 @@ export async function transcribeVoice(pcm) {
 export async function askAudio({ question, segments }) {
   const h = await headers();
   const text = cleanQuestion(question);
-  if (!localVisionEnabled(h) || h.get("origin") !== "http://" + h.get("host")) {
+  if (!await approvedSession() || !localVisionEnabled(h) || h.get("origin") !== "http://" + h.get("host")) {
     return { error: "Open NRML Audio on the local development server." };
   }
   if (!text || text.length > 500) return { error: "Ask a shorter question about this clip." };

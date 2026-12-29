@@ -12,13 +12,14 @@ export const metadata = {
   description: "Sign in to your NRMLSS health app.",
 };
 
-export default async function LoginPage() {
+export default async function LoginPage({ searchParams }) {
+  const review = (await searchParams).review === "1";
   const session = await auth.api.getSession({
     headers: await headers(),
   });
 
-  if (session) {
-    redirect("/app");
+  if (session?.user.emailVerified) {
+    redirect(review ? "/app/access" : "/app");
   }
 
   return (
@@ -30,15 +31,9 @@ export default async function LoginPage() {
         <p className="auth-kicker">App access</p>
         <h1>Sign in</h1>
         <p className="auth-lead">
-          Continue to your health dashboard.
+          {review ? "Use your reviewer email to manage access requests." : "Access is by approval. Sign in to open your dashboard or check your request."}
         </p>
-        <AuthForm mode="login" allowCode={emailLoginEnabled()} codeMinutes={loginCodeMinutes} />
-        {process.env.NODE_ENV === "development" && (
-          <div className="auth-demo">
-            <Link href="/app/preview">Preview the dashboard without signing in →</Link>
-            {!emailLoginEnabled() && <p>Email codes are unavailable until Resend is configured.</p>}
-          </div>
-        )}
+        <AuthForm mode={review ? "review" : "login"} allowCode={emailLoginEnabled()} codeMinutes={loginCodeMinutes} />
       </div>
     </main>
   );

@@ -1,3 +1,4 @@
+import { requireAccess } from "@/lib/app-access";
 import { notFound } from "next/navigation";
 import { headers } from "next/headers";
 import AppShell from "@/components/AppShell/AppShell";
@@ -7,6 +8,7 @@ import "@/components/AppShell/AppShell.css";
 
 export default async function DashboardPreview({ searchParams }) {
   if (process.env.NODE_ENV !== "development") notFound();
+  await requireAccess();
   const week = sampleWeek();
   const enabledModels = localDemoEnabled() ? ["one"] : [];
   const { tab } = await searchParams;
