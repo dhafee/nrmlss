@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 
 import { ReactLenis } from "lenis/react";
 
-export default function ClientLayout({ children, footer }) {
+export default function ClientLayout({ children, menu, footer, cart }) {
   const pageRef = useRef();
   const pathname = usePathname();
 
@@ -40,11 +40,17 @@ export default function ClientLayout({ children, footer }) {
     pathname !== "/signup" &&
     pathname !== "/content";
 
+  if (pathname === "/pitch") return children;
+
   const page = (
-    <div className="page" ref={pageRef}>
-      {children}
-      {showFooter ? footer : null}
-    </div>
+    <>
+      <div className="page" ref={pageRef}>
+        {menu}
+        {children}
+        {showFooter ? footer : null}
+      </div>
+      {cart}
+    </>
   );
 
   // Native scroll on mobile — Lenis smoothTouch causes noticeable lag.

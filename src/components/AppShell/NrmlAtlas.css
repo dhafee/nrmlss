@@ -1,0 +1,40 @@
+.atlas-switch { display: flex; background: #e6e6e0; border-radius: 2rem; padding: .2rem; }
+.nrmlss-app .atlas-switch [aria-pressed=true] { background: white; box-shadow: 0 1px 5px #0001; }
+.atlas-readings {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .75rem;
+  margin: 1.4rem 0 .6rem;
+}
+.nrmlss-app .atlas-readings strong { display: block; font-weight: 500; font-size: 1.5rem; letter-spacing: -.05em; }
+.nrmlss-app .atlas-readings div:first-child strong { font-size: clamp(2.1rem, 5cqi, 3.2rem); line-height: 1.1; }
+.atlas-readings sup { font-size: .5em; }
+.atlas-caption { border-top: 1px solid var(--app-line); margin-top: 1.25rem; padding-top: 1rem; }
+.atlas-caption b { font-weight: 500; }
+.atlas-week {
+  display: grid;
+  grid-template-columns: repeat(7,1fr);
+  position: relative;
+  margin-top: 1rem;
+  text-align: center;
+  font-size: clamp(.72rem,1.5cqi,.84rem);
+  color: var(--app-steady);
+}
+.atlas-week b { display: block; font-weight: 500; color: var(--app-ink); line-height: 1.4rem; }
+.atlas-week time { color: #61645f; }
+.nrmlss-app .atlas-week svg, .atlas-week > div > div { height: 4.5rem; }
+.nrmlss-app .atlas-week svg { width: 100%; position: absolute; top: 1.4rem; left: 0; pointer-events: none; }
+.atlas-week > div > div { position: relative; background: linear-gradient(#1212120c,#1212120c) center/1px 100% no-repeat; }
+.atlas-week i {
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%,-50%);
+  width: .55rem;
+  height: .55rem;
+  border-radius: 50%;
+  background: white;
+  border: 2px solid currentColor;
+}
+.atlas-stage .research-result > .result-row:not(:first-child) { justify-content: flex-start; gap: 1.25rem; }

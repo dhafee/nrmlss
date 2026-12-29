@@ -52,6 +52,18 @@ export function requestAudio(pcm) {
   return localInference("audio", { task: "transcribe_audio", pcm });
 }
 
+export function requestAudioTask(payload) {
+  return localInference("audio", payload);
+}
+
+export function requestScholar(payload) {
+  return localInference("scholar", payload);
+}
+
+export function requestAtlas(payload) {
+  return localInference("atlas", payload);
+}
+
 async function localInference(route, payload) {
   if (!localDemoEnabled()) throw new Error("Local model not configured");
   const response = await fetch(`http://127.0.0.1:3117/${route}`, {

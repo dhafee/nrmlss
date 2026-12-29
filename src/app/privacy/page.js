@@ -17,8 +17,9 @@ const sections = [
   },
   {
     id: "contact-form",
-    title: "Contact form",
-    body: <p>When you <Link href="/touchpoint">contact us</Link>, we store your name, email address, topic, message and any organization you provide so our team can respond. If email notifications are enabled, we also send these details to our team through Resend. Please leave personal health information out of your inquiry.</p>,
+    title: "Contact and product updates",
+    body: <><p>When you <Link href="/touchpoint">contact us</Link>, we store your name, email address, topic, message and any organization you provide so our team can respond. If email notifications are enabled, we also send these details to our team through Resend. Please leave personal health information out of your inquiry.</p>
+      <p>When you subscribe, join a waitlist or request preorder updates, we store your email address, signup type and any selected product. We use these details to send requested updates and notify our team through Resend. To stop updates, email <a href="mailto:info@nrmlsss.com">info@nrmlsss.com</a>.</p></>,
   },
   {
     id: "health-data",
@@ -34,7 +35,9 @@ const sections = [
     body: <>
       <p><strong>Lab reports.</strong> Your browser reads the report to suggest values for review. If you request a second reading, the app sends the selected page or text excerpt to the model service. The saved lab record excludes the original file, filename and full extracted text.</p>
       <p><strong>Medical images.</strong> Selecting an image for analysis can start processing immediately. The app sends the image and any comparison image you select to the model service.</p>
-      <p><strong>Audio.</strong> When you record or upload a clip for transcription, the model service processes the recording in memory. The current audio preview does not save the clip or transcript to your account.</p>
+      <p><strong>Audio.</strong> When you record or upload a clip, the browser measures pauses, pitch and timing on this device, and the model service can transcribe the recording in memory. The current audio preview does not save the clip or transcript to your account.</p>
+      <p><strong>Scholar.</strong> A search sends topic keywords to Europe PMC to find published research. Keep personal and medical identifiers out of searches.</p>
+      <p><strong>Atlas.</strong> Atlas requests weather and air-quality estimates from Open-Meteo using predefined city coordinates. These two previews can use local AI to rank sources. They do not save searches to your account.</p>
     </>,
   },
   {
@@ -65,7 +68,7 @@ const sections = [
     id: "rights",
     title: "Your rights and contact",
     body: <>
-      <p>To request access, a correction or deletion, email <a href="mailto:dispatch@nrmlss.co?subject=Privacy%20request">dispatch@nrmlss.co</a> from your account address. Describe the request without attaching health records, passwords or sign-in codes. We may need to verify your identity.</p>
+      <p>To request access, a correction or deletion, email <a href="mailto:info@nrmlsss.com?subject=Privacy%20request">info@nrmlsss.com</a> from your account address. Describe the request without attaching health records, passwords or sign-in codes. We may need to verify your identity.</p>
       <p>Your rights depend on the law that applies to you. You can raise a concern with your local data protection authority. In Ghana, contact the <a href="https://dataprotection.org.gh/">Data Protection Commission</a>.</p>
       <p>We’ll update the date above when this policy changes. For rules on using NRMLSS, read our <Link href="/terms">Terms of Service</Link>.</p>
     </>,

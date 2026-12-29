@@ -1,16 +1,20 @@
 "use client";
 
 import { useId, useState } from "react";
+import NrmlAtlas from "./NrmlAtlas";
 import NrmlAudio from "./NrmlAudio";
-import { FiMic, FiActivity, FiBarChart2, FiChevronDown, FiLayers, FiZap } from "react-icons/fi";
+import NrmlScholar from "./NrmlScholar";
+import { FiMic, FiActivity, FiBarChart2, FiBookOpen, FiChevronDown, FiGlobe, FiLayers, FiZap } from "react-icons/fi";
 import AskNrml from "./AskNrml";
 import { average, metrics, modelProfiles, modelReadings } from "@/lib/health-signals.mjs";
 
 const modelIcons = { one: FiLayers, pulse: FiActivity, motion: FiZap };
 
+const researchEnabled = process.env.NODE_ENV === "development";
+
 function ModelChoices({ model, setModel, audioEnabled }) {
   return (
-    <div className={audioEnabled ? "model-switcher has-audio" : "model-switcher"} role="group" aria-label="Choose a model">
+    <div className={`model-switcher${audioEnabled ? " has-audio" : ""}${researchEnabled ? " has-scholar has-atlas" : ""}`} role="group" aria-label="Choose a model">
       {Object.entries(modelProfiles).map(([id, item]) => {
         const Icon = modelIcons[id];
         return (
@@ -23,6 +27,12 @@ function ModelChoices({ model, setModel, audioEnabled }) {
       })}
       {audioEnabled && <button type="button" onClick={() => setModel("audio")} aria-pressed={model === "audio"}>
         <FiMic aria-hidden="true"/> NRML Audio
+      </button>}
+      {researchEnabled && <button type="button" onClick={() => setModel("scholar")} aria-pressed={model === "scholar"}>
+        <FiBookOpen aria-hidden="true"/> NRML Scholar
+      </button>}
+      {researchEnabled && <button type="button" onClick={() => setModel("atlas")} aria-pressed={model === "atlas"}>
+        <FiGlobe aria-hidden="true"/> NRML Atlas
       </button>}
     </div>
   );
@@ -104,10 +114,22 @@ function ReportConversation({ labContext, preview, userName, onLeaveReport, onBa
 export default function NrmlWorkspace({ active, audioEnabled, askTopic, preview, week, enabledModels, model, setModel, askTurns = [], setAskTurns, askApproved, setAskApproved, userName, labContext, onLeaveReport, onBackToLabs }) {
   if (labContext) return <ReportConversation labContext={labContext} preview={preview} userName={userName}
     onLeaveReport={onLeaveReport} onBackToLabs={onBackToLabs} />;
+  if (model === "scholar") return (
+    <section className="app-view model-workspace">
+      <div className="model-toolbar"><ModelChoices model={model} setModel={setModel} audioEnabled={audioEnabled}/></div>
+      {active && (researchEnabled ? <NrmlScholar preview={preview} userName={userName} /> : <p>Scholar requires the local development workspace.</p>)}
+    </section>
+  );
+  if (model === "atlas") return (
+    <section className="app-view model-workspace">
+      <div className="model-toolbar"><ModelChoices model={model} setModel={setModel} audioEnabled={audioEnabled}/></div>
+      {active && (researchEnabled ? <NrmlAtlas preview={preview} userName={userName} /> : <p>Atlas requires the local development workspace.</p>)}
+    </section>
+  );
   if (model === "audio") return (
     <section className="app-view model-workspace">
       <div className="model-toolbar"><ModelChoices model={model} setModel={setModel} audioEnabled={audioEnabled}/></div>
-      {active && (audioEnabled ? <NrmlAudio/> : <p>Audio requires the local development gateway.</p>)}
+      {active && (audioEnabled ? <NrmlAudio userName={userName}/> : <p>Audio requires the local development gateway.</p>)}
     </section>
   );
   const profile = modelProfiles[model];

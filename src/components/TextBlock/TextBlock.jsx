@@ -1,3 +1,5 @@
+"use client";
+import { useSignup } from "../WaitlistPage/useSignup";
 import "./TextBlock.css";
 import Link from "next/link";
 
@@ -5,12 +7,13 @@ import Copy from "../Copy/Copy";
 import { waitlistProducts } from "@/data/waitlistProducts";
 
 const TextBlock = () => {
+  const { submitted, pending, error, handleSubmit } = useSignup("newsletter");
   return (
     <section className="text-block">
       <div className="container">
         <div className="text-block-col">
           <Copy>
-            <h3>Preorder Your NRMLSS.</h3>
+            <h3>Get preorder updates.</h3>
           </Copy>
           <div className="text-block-waitlist-list text-block-waitlist-list--single">
             {waitlistProducts
@@ -29,7 +32,7 @@ const TextBlock = () => {
                       href={`/waitlist/${product.id}?mode=preorder`}
                       className="text-block-waitlist-btn"
                     >
-                      Preorder
+                      Request updates
                     </Link>
                   </div>
                 </article>
@@ -45,19 +48,21 @@ const TextBlock = () => {
               </p>
             </Copy>
           </div>
-          <form
+          {submitted ? <p role="status">You’re subscribed to NRMLSS updates.</p> : <form
             className="text-block-subscribe"
-            onSubmit={(e) => e.preventDefault()}
+            method="post" onSubmit={handleSubmit} aria-busy={pending}
           >
-            <input
+            <input hidden name="website" tabIndex={-1} autoComplete="off" />
+            <input disabled={pending} maxLength={254} autoComplete="email"
               type="email"
               name="email"
               placeholder="Enter your email"
               aria-label="Email address"
               required
             />
-            <button type="submit">Subscribe</button>
-          </form>
+            <button type="submit" disabled={pending}>{pending ? "Saving…" : "Subscribe"}</button>
+          </form>}
+          {error && <p role="alert">{error}</p>}
         </div>
       </div>
     </section>

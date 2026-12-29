@@ -124,7 +124,7 @@ export function HealthOverview({ week, openModel }) {
           ) : (
             <div className="health-empty">
               <h3>Start with a check-in</h3>
-              <p>Record {metrics[key].label.toLowerCase()} to start your weekly chart. No wearable needed.</p>
+              <p>Record {metrics[key].label.toLowerCase()} to start the weekly preview. Full daily tracking is coming to the mobile apps.</p>
             </div>
           )}
         </article>

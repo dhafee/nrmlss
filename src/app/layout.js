@@ -46,11 +46,9 @@ export default function RootLayout({ children }) {
         className={`${koulen.variable} ${hostGrotesk.variable} ${dmMono.variable} ${instrumentSerif.variable}`}
       >
         <TransitionProvider>
-          <ClientLayout footer={<Footer />}>
-            <Menu />
+          <ClientLayout menu={<Menu />} footer={<Footer />} cart={<ShoppingCart />}>
             {children}
           </ClientLayout>
-          <ShoppingCart />
         </TransitionProvider>
       </body>
     </html>

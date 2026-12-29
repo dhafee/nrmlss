@@ -741,3 +741,12 @@ export const contactInquiry = pgTable("contact_inquiry", {
   message: text("message").notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 }, table => [index("contact_inquiry_email_idx").on(table.email, table.createdAt)]);
+
+// Public product interest and updates are separate from personal health records.
+export const siteSignup = pgTable("site_signup", {
+  id: text("id").primaryKey(),
+  email: text("email").notNull(),
+  kind: text("kind").notNull(),
+  product: text("product").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+}, table => [uniqueIndex("site_signup_unique").on(table.email, table.kind, table.product)]);

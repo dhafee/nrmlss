@@ -17,7 +17,7 @@ export async function sendEmail({ to, subject, text, replyTo }, purpose) {
     redirect: "error",
     signal: AbortSignal.timeout(10000),
     body: JSON.stringify({
-      from: process.env.RESEND_FROM_EMAIL?.trim() || "NRMLSS <dispatch@nrmlss.co>",
+      from: process.env.RESEND_FROM_EMAIL?.trim() || "NRMLSS <noreply@nrmlsss.com>",
       to: [to],
       subject,
       text,
@@ -27,9 +27,15 @@ export async function sendEmail({ to, subject, text, replyTo }, purpose) {
   if (!response.ok) throw new Error(`Resend rejected ${purpose} email (HTTP ${response.status}).`);
 }
 
+const inquiryRecipients = new Map([
+  ["Investment", "divine@nrmlsss.com"],
+  ["Research partnership", "research@nrmlsss.com"],
+  ["Clinical collaboration", "research@nrmlsss.com"],
+]);
+
 export function notifyTeam({ name, email, organization, topic, message }) {
   return sendEmail({
-    to: contactEmail,
+    to: inquiryRecipients.get(topic) ?? contactEmail,
     replyTo: email,
     subject: `NRMLSS contact form — ${topic}`,
     text: [name, organization, email, "", message].filter(line => line != null).join("\n"),

@@ -18,10 +18,10 @@ const instrumentSerif = Instrument_Serif({
 export const metadata = {
   title: "NRMLSS App | Continuous Health Intelligence",
   description:
-    "Review your weekly readings, log daily check-ins, and explore NRML.",
+    "Explore NRML models, review lab results, and follow research from the NRMLSS dashboard.",
 };
 
-export default async function AppPage() {
+export default async function AppPage({ searchParams }) {
   const h = await headers();
   const session = await auth.api.getSession({ headers: h });
 
@@ -29,11 +29,12 @@ export default async function AppPage() {
     redirect("/login");
   }
 
+  const { tab } = await searchParams;
   const data = await getAppDashboardData(session.user.id);
 
   return (
     <main className={instrumentSerif.variable}>
-      <AppShell user={session.user} data={data} localVision={localVisionEnabled(h)} />
+      <AppShell initialTab={tab === "cell" || (tab === "visual" && process.env.NODE_ENV === "development") ? tab : "nrml"} user={session.user} data={data} localVision={localVisionEnabled(h)} />
     </main>
   );
 }

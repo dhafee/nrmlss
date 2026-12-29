@@ -19,7 +19,7 @@ export default async function Page({ params, searchParams }) {
   const initialMode =
     query?.mode === "preorder" ? "preorder" : "waitlist";
 
-  return <WaitlistPage product={product} initialMode={initialMode} />;
+  return <WaitlistPage key={product.id + initialMode} product={product} initialMode={initialMode} />;
 }
 
 export function generateStaticParams() {

@@ -1,7 +1,7 @@
 import base64
 import unittest
 from unittest.mock import MagicMock
-from scripts.nrml_one import compare_message, lab_message, locate_message, medical_message, observations, parse_regions, plain_text, select_tests, summarize
+from scripts.nrml_one import compare_message, lab_message, locate_message, medical_message, observations, parse_regions, plain_text, select_passages, select_tests, summarize
 
 
 class SummaryTests(unittest.TestCase):
@@ -98,3 +98,37 @@ class VoiceTests(unittest.TestCase):
                 voice_wav(base64.b64encode(pcm).decode())
         with self.assertRaises(ValueError):
             voice_wav("invalid!")
+
+    def test_scholar_passage_selection_stays_in_range(self):
+        engine = MagicMock()
+        chat = engine.create_conversation.return_value.__enter__.return_value
+        passages = ["Sleep duration sample", "Heat and steps sample"]
+        chat.send_message.return_value = "2"
+        self.assertEqual(select_passages(engine, "heat and steps", passages), [2])
+        chat.send_message.return_value = "0"
+        self.assertEqual(select_passages(engine, "unrelated", passages), [])
+        chat.send_message.return_value = "3"
+        with self.assertRaises(RuntimeError):
+            select_passages(engine, "heat", passages)
+
+    def test_atlas_passage_selection_stays_in_range(self):
+        engine = MagicMock()
+        chat = engine.create_conversation.return_value.__enter__.return_value
+        passages = ["Accra heat and steps sample", "Savannah coverage sample"]
+        chat.send_message.return_value = "1"
+        self.assertEqual(select_passages(engine, "accra heat", passages), [1])
+        chat.send_message.return_value = "0"
+        self.assertEqual(select_passages(engine, "unrelated", passages), [])
+        chat.send_message.return_value = "3"
+        with self.assertRaises(RuntimeError):
+            select_passages(engine, "heat", passages)
+
+    def test_audio_segment_selection_stays_in_range(self):
+        engine = MagicMock()
+        chat = engine.create_conversation.return_value.__enter__.return_value
+        segments = ["I slept for six hours.", "I walked after breakfast."]
+        chat.send_message.return_value = "1"
+        self.assertEqual(select_passages(engine, "when was sleep mentioned", segments), [1])
+        chat.send_message.return_value = "3"
+        with self.assertRaises(RuntimeError):
+            select_passages(engine, "sleep", segments)

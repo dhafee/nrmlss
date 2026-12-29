@@ -1,0 +1,9 @@
+.study-controls { font-size: .85rem; color: var(--secondary); flex-wrap: wrap; }
+.nrmlss-app .study-controls button, .nrmlss-app .scholar-study button[aria-pressed=true] { color: white; background: var(--app-ink); }
+.nrmlss-app .study-controls button:disabled { opacity: .5; cursor: default; }
+.scholar-study { display: flex; flex-direction: column; gap: .5rem; }
+.scholar-study[data-selected=true] { border-color: #898c85; }
+.nrmlss-app .scholar-study button { background: #f4f4f1; }
+.study-index { color: var(--secondary); font-size: .84rem; font-weight: 500; }
+.nrmlss-app .scholar-study h4 { margin: .35rem 0; line-height: 1.35; }
+.study-footer { margin-top: auto; padding-top: .7rem; border-top: 1px solid var(--app-line); }

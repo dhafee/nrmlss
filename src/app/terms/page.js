@@ -69,7 +69,7 @@ const sections = [
     title: "Updates and contact",
     body: <>
       <p>When we revise these terms, we’ll post the changes here and update the date above. Nothing in these terms limits rights you have under applicable law that cannot be waived.</p>
-      <p>For questions about these terms or your access, email <a href="mailto:dispatch@nrmlss.co?subject=Terms%20of%20Service">dispatch@nrmlss.co</a>. Please leave health records out of your message.</p>
+      <p>For questions about these terms or your access, email <a href="mailto:info@nrmlsss.com?subject=Terms%20of%20Service">info@nrmlsss.com</a>. Please leave health records out of your message.</p>
     </>,
   },
 ];

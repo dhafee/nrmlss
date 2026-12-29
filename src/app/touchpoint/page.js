@@ -2,6 +2,7 @@ import Image from "next/image";
 import { FiArrowUpRight } from "react-icons/fi";
 import Scramble from "@/components/Scramble/Scramble";
 import { contactEmail, developerTopic } from "@/lib/inquiry.mjs";
+import { models } from "../nrml/catalog";
 import ContactForm from "./ContactForm";
 import "./touchpoint.css";
 
@@ -11,7 +12,15 @@ export const metadata = {
 };
 
 export default async function Touchpoint({ searchParams }) {
-  const developer = (await searchParams).topic === "developers";
+  const { topic, model } = await searchParams;
+  const choices = new Map([
+    ["developers", developerTopic], ["investment", "Investment"], ["band", "Smart band"],
+    ["clinical", "Clinical collaboration"], ["research", "Research partnership"],
+    ["press", "Press and media"], ["careers", "Careers"],
+  ]);
+  const selectedModel = topic === "developers" && typeof model === "string" && Object.hasOwn(models, model) ? model : "";
+  const developer = topic === "developers";
+  const investor = topic === "investment";
   return (
     <main className="contact-page">
       <div className="contact-shell">
@@ -19,7 +28,9 @@ export default async function Touchpoint({ searchParams }) {
           <div className="contact-copy">
             <p className="contact-label">Contact NRMLSS</p>
             <h1><Scramble>Get in touch</Scramble></h1>
-            <p>{developer
+            <p>{investor
+              ? "Interested in investing in NRMLSS? Introduce yourself and tell us what you’d like to explore with the team."
+              : developer
               ? "Tell us what you’re building and which models or data you’d like to work with. We’ll follow up about developer access."
               : "Tell us about your research, ask about NRML or the smart band, or share an idea for working together."}</p>
             <a href={`mailto:${contactEmail}`} data-transition-ignore="true">
@@ -30,7 +41,7 @@ export default async function Touchpoint({ searchParams }) {
             sizes="(max-width: 760px) 96vw, (max-width: 1867px) 44vw, 790px"
             alt="" loading="eager" />
         </header>
-        <ContactForm initialTopic={developer ? developerTopic : ""} />
+        <ContactForm key={choices.get(topic) + selectedModel} initialTopic={choices.get(topic)} model={selectedModel} />
       </div>
     </main>
   );

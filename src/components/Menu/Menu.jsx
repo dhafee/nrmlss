@@ -452,6 +452,9 @@ const Menu = () => {
                 <Link href="/press" onClick={handleLinkClick}>
                   <Scramble hover>Press</Scramble>
                 </Link>
+                <Link href="/pitch" onClick={handleLinkClick}>
+                  <Scramble hover>Investor deck</Scramble>
+                </Link>
                 <Link href="/privacy" onClick={handleLinkClick}>
                   <Scramble hover>Privacy Policy</Scramble>
                 </Link>

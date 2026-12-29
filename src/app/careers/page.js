@@ -23,7 +23,7 @@ export default function CareersPage() {
         {
           title: "Not seeing a fit?",
           body: "Send a note with what you’d build at NRMLSS.",
-          href: "/touchpoint",
+          href: "/touchpoint?topic=careers",
           linkLabel: "Get in touch",
         },
       ]}

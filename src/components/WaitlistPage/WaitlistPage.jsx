@@ -1,6 +1,7 @@
 "use client";
 import "@/app/waitlist/waitlist.css";
 import Link from "next/link";
+import { useSignup } from "./useSignup";
 import { useState } from "react";
 
 import Copy from "@/components/Copy/Copy";
@@ -12,16 +13,10 @@ import {
 export default function WaitlistPage({ product, initialMode = "waitlist" }) {
   const [email, setEmail] = useState("");
   const [accessMode, setAccessMode] = useState(initialMode);
-  const [submitted, setSubmitted] = useState(false);
+  const { submitted, pending, error, handleSubmit } = useSignup(accessMode, product.id);
 
   const otherProduct = waitlistProducts.find((item) => item.id !== product.id);
   const isPreorder = accessMode === "preorder";
-
-  const handleSubmit = (event) => {
-    event.preventDefault();
-    if (!email.trim()) return;
-    setSubmitted(true);
-  };
 
   return (
     <main className="waitlist-page">
@@ -33,8 +28,7 @@ export default function WaitlistPage({ product, initialMode = "waitlist" }) {
           </Copy>
           <Copy animateOnScroll={false} delay={0.35}>
             <p className="bodyCopy waitlist-hero-copy">
-              Reserve your spot and get notified when {product.name} becomes
-              available in your region — or preorder for priority fulfillment.
+              Get launch updates for {product.name} or request information about priority preorders.
             </p>
           </Copy>
         </div>
@@ -78,16 +72,16 @@ export default function WaitlistPage({ product, initialMode = "waitlist" }) {
 
           <aside className="waitlist-signup">
             {submitted ? (
-              <div className="waitlist-success">
+              <div className="waitlist-success" role="status">
                 <p className="waitlist-kicker light">Confirmed</p>
                 <h2>
                   {isPreorder
-                    ? "Priority preorder reserved."
+                    ? "Preorder interest received."
                     : "You're on the list."}
                 </h2>
                 <p>
                   {isPreorder
-                    ? `We'll follow up with next steps for your ${product.name} priority preorder.`
+                    ? `We'll follow up with next steps for your ${product.name} preorder. No payment has been taken and no device has been reserved.`
                     : `We'll email you when ${product.name} opens for early access.`}
                 </p>
                 <Link href="/" className="waitlist-secondary-btn">
@@ -95,17 +89,18 @@ export default function WaitlistPage({ product, initialMode = "waitlist" }) {
                 </Link>
               </div>
             ) : (
-              <form className="waitlist-form" onSubmit={handleSubmit}>
+              <form className="waitlist-form" method="post" onSubmit={handleSubmit} aria-busy={pending}>
+                <input hidden name="website" tabIndex={-1} autoComplete="off" />
                 <p className="waitlist-kicker light">Access options</p>
                 <h2>
-                  {isPreorder ? "Priority preorder" : "Reserve early access"}
+                  {isPreorder ? "Priority preorder" : "Join the waitlist"}
                 </h2>
 
-                <div className="waitlist-mode-toggle" role="tablist">
+                <div className="waitlist-mode-toggle" role="group" aria-label="Access options">
                   <button
                     type="button"
-                    role="tab"
-                    aria-selected={!isPreorder}
+                    disabled={pending}
+                    aria-pressed={!isPreorder}
                     className={!isPreorder ? "active" : ""}
                     onClick={() => setAccessMode("waitlist")}
                   >
@@ -113,8 +108,8 @@ export default function WaitlistPage({ product, initialMode = "waitlist" }) {
                   </button>
                   <button
                     type="button"
-                    role="tab"
-                    aria-selected={isPreorder}
+                    disabled={pending}
+                    aria-pressed={isPreorder}
                     className={isPreorder ? "active" : ""}
                     onClick={() => setAccessMode("preorder")}
                   >
@@ -125,10 +120,7 @@ export default function WaitlistPage({ product, initialMode = "waitlist" }) {
                 <p className="waitlist-form-intro">
                   {isPreorder ? (
                     <>
-                      Lock priority shipment for{" "}
-                      <strong>{product.name}</strong> with a{" "}
-                      <strong>{product.deposit}</strong> deposit. Applied to
-                      your final purchase.
+                      Request preorder updates for <strong>{product.name}</strong>. No payment or reservation is made here.
                     </>
                   ) : (
                     <>
@@ -142,7 +134,7 @@ export default function WaitlistPage({ product, initialMode = "waitlist" }) {
                   <span>Email address</span>
                   <input
                     type="email"
-                    name="email"
+                    name="email" disabled={pending} autoComplete="email" maxLength={254}
                     placeholder="you@email.com"
                     value={email}
                     onChange={(event) => setEmail(event.target.value)}
@@ -150,23 +142,13 @@ export default function WaitlistPage({ product, initialMode = "waitlist" }) {
                   />
                 </label>
 
-                {isPreorder ? (
-                  <div className="waitlist-deposit-note">
-                    <span>Deposit due today</span>
-                    <strong>{product.deposit}</strong>
-                  </div>
-                ) : null}
-
-                <button type="submit" className="waitlist-submit">
-                  {isPreorder
-                    ? `Preorder · ${product.deposit}`
-                    : "Join waitlist"}
+                {error && <p role="alert">{error}</p>}
+                <button type="submit" className="waitlist-submit" disabled={pending}>
+                  {pending ? "Saving…" : isPreorder ? "Request preorder updates" : "Join waitlist"}
                 </button>
 
                 <p className="waitlist-disclaimer">
-                  {isPreorder
-                    ? "Deposit is refundable before launch. Final pricing confirmed at checkout."
-                    : "Product updates only. Unsubscribe anytime."}
+                  Product updates only. <Link href="/privacy">Privacy policy</Link>
                 </p>
               </form>
             )}

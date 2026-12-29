@@ -86,9 +86,9 @@ export default function BandPage() {
           <p>{band.price} · Out of stock</p>
           <p>Ask our team about launch dates, regional availability or priority preorders.</p>
           <div className="ceramic-actions">
-            <a className="ceramic-action" data-transition-ignore="true" href="mailto:dispatch@nrmlss.co?subject=NRMLSS%20Band%20Ceramic%20availability">
-              Email the team <FiArrowUpRight />
-            </a>
+            <Link className="ceramic-action" href="/touchpoint?topic=band">
+              Ask about availability <FiArrowUpRight />
+            </Link>
             <Link className="ceramic-text-link" href="/waitlist">See both bands <FiArrowUpRight /></Link>
           </div>
         </div>

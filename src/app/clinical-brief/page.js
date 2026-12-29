@@ -29,7 +29,7 @@ export default function ClinicalBriefPage() {
         {
           title: "Request a briefing",
           body: "Clinical partners can request a deeper walkthrough.",
-          href: "/touchpoint",
+          href: "/touchpoint?topic=clinical",
           linkLabel: "Contact",
         },
       ]}

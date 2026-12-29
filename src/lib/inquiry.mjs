@@ -24,7 +24,13 @@ export function parseInquiry(input) {
     fields[key] = value.trim();
   }
   if (!fields.name || !fields.message || !topics.includes(input.topic)) return null;
-  if (!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(fields.email)) return null;
-  fields.email = fields.email.toLowerCase();
+  fields.email = normalizeEmail(fields.email);
+  if (!fields.email) return null;
   return { ...fields, organization: fields.organization || null, topic: input.topic };
+}
+
+export function normalizeEmail(value) {
+  if (typeof value !== "string" || value.length > limits.email || /[\x00-\x1f\x7f]/.test(value)) return null;
+  const email = value.trim().toLowerCase();
+  return /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(email) ? email : null;
 }

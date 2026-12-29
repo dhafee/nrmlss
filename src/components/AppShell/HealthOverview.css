@@ -49,7 +49,7 @@
   grid-template-columns: 1.35fr 1fr;
 }
 
-.nrmlss-app .app-today { gap: 1rem; }
+.nrmlss-app .app-wearable { gap: 1rem; }
 
 .health-card, .nrmlss-app .signal-tiles button {
   min-width: 0;

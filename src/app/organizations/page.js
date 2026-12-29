@@ -27,7 +27,7 @@ export default function OrganizationsPage() {
         {
           title: "Partner with us",
           body: "Pilot access opens through touchpoint conversations.",
-          href: "/touchpoint",
+          href: "/touchpoint?topic=research",
           linkLabel: "Talk to NRMLSS",
         },
       ]}

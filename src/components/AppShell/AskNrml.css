@@ -14,6 +14,7 @@
 .model-switcher {
   justify-self: start;
   display: flex;
+  flex-wrap: wrap;
   gap: 0.2rem;
   padding: 0.25rem;
   background: #f2f2f1;
@@ -104,6 +105,11 @@
     justify-self: stretch;
     display: grid;
     grid-template-columns: repeat(3, 1fr);
+  }
+
+  .model-switcher.has-scholar,
+  .model-switcher.has-atlas {
+    grid-template-columns: repeat(2, 1fr);
   }
 
   .nrmlss-app .model-switcher button {
@@ -445,4 +451,14 @@
   .nrmlss-app .ask-composer textarea {
     min-height: 2.8rem;
   }
+}
+
+.nrmlss-app .ask-stage a.research-link {
+  display: inline-block;
+  color: inherit;
+  font: inherit;
+  text-transform: none;
+  text-decoration: underline;
+  text-underline-offset: .18em;
+  padding: .35em 0;
 }

@@ -57,7 +57,7 @@ Product schema notes live in [`src/db/SCHEMA.md`](src/db/SCHEMA.md).
 
 ### Email sign-in with Resend
 
-Set `RESEND_API_KEY` in the server's untracked `.env.local` or deployment secrets and restart Next.js. The default sender is `NRMLSS <dispatch@nrmlss.co>`. Set `RESEND_FROM_EMAIL` to override it with an address on a [verified Resend domain](https://resend.com/docs/dashboard/domains/introduction). Keep both variables server-side.
+Set `RESEND_API_KEY` in the server's untracked `.env.local` or deployment secrets and restart Next.js. The default sender is `NRMLSS <noreply@nrmlsss.com>`. Set `RESEND_FROM_EMAIL` to override it with an address on a [verified Resend domain](https://resend.com/docs/dashboard/domains/introduction). Keep both variables server-side.
 
 With a key configured, existing accounts can request a six-digit code at `/login`. Codes expire after five minutes and allow three attempts. On the first code login for an unverified account, Better Auth removes its previous password and revokes other sessions. Future sign-ins for that account use email codes. Accounts that already verified their email retain their password.
 
@@ -67,7 +67,7 @@ Without a key, login uses passwords. For local demos, open `/app/preview` direct
 
 `/touchpoint` saves inquiries to the separate `contact_inquiry` table. Use `scripts/contact-inquiry.sql` to add only this table and its index to an existing database, or use the normal Drizzle setup. Review messages in Drizzle Studio with `pnpm db:studio`. Repeated messages and more than three inquiries from one email address in ten minutes are blocked.
 
-When Resend is configured, new submissions also notify `info@nrmlsss.com` with the visitor’s email as the reply address. The database is the inbox even if email delivery is unavailable. Notifications are not retried automatically.
+When Resend is configured, investment inquiries notify `divine@nrmlsss.com`, research and clinical inquiries notify `research@nrmlsss.com`, and other inquiries notify `info@nrmlsss.com` with the visitor’s email as the reply address. The database is the inbox even if email delivery is unavailable. Notifications are not retried automatically.
 
 ## Personal dashboard
 
@@ -108,6 +108,30 @@ Start NRML One and Next in development as below. The controls are limited to loc
 Open [the Audio demo](http://127.0.0.1:3015/app/preview?tab=audio) on the development Mac with the One service running. Choose **Try a sample**, record speech or upload a browser-decodable audio clip up to 20 seconds and 10 MB. Playback and editing stay in the current view. Copy any text you want to keep before leaving.
 
 The browser sends mono 16 kHz PCM through the local app to the authenticated loopback adapter. The same MedGemma 2 E4B checkpoint handles speech. The app does not write clips or transcripts to the database. The included sample is synthetic. This is a transcription prototype, so verify wording and numbers before using the text.
+
+### NRML Scholar and Atlas
+
+In development, [Scholar](http://127.0.0.1:3015/app/preview?tab=scholar) sends public topic keywords to Europe PMC to retrieve PubMed records with abstracts. Use short topics and omit personal details. Excerpts are extracts, not a systematic review. [Atlas](http://127.0.0.1:3015/app/preview?tab=atlas) requests current weather and CAMS air quality estimates and seven days of history from Open-Meteo using fixed city coordinates. These are modeled estimates, not personal exposures. Coverage counts days with a daily high or at least one PM2.5 value.
+
+Neither search requires the model drive. If available, the local adapter can rank passages. No sample studies or environmental values are served on provider failure. For commercial use configure a paid Open-Meteo subscription with server-only OPEN_METEO_API_KEY. The free endpoints are for noncommercial evaluation. See https://open-meteo.com/en/pricing.
+
+### NRML Visual on Apple silicon
+
+Open [Labs → NRML Visual](http://127.0.0.1:3015/app/preview?tab=visual) on the development Mac. This uses a [community 4-bit export](https://huggingface.co/dhairyashil/FLUX.1-schnell-mflux-4bit) of [FLUX.1 Schnell](https://huggingface.co/black-forest-labs/FLUX.1-schnell) with MFLUX. Illustrations can be inaccurate and are for education only.
+
+1. Connect the [configured drive](#local-ai-storage-on-macos). With uv and Python 3.11 available, run `npm run ai:visual:setup` once. The isolated runtime lives in `.visual-runtime`. The pinned weights and tokenizers use about 9.6 GB under `NRML_MODELS_DIR/flux-schnell-4bit`. Rerun setup to resume an interrupted transfer and verify the files.
+2. Run `npm run dev -- -H 127.0.0.1 -p 3015`. No persistent image server or API key is required. Keep the drive attached during generation and avoid running other large models at the same time.
+3. Enter a non-identifying description, choose a style and generate. Download the PNG before reloading or generating another image. The worker runs offline with a six-minute time limit. It receives the description and style only. The app does not add generated images to lab history.
+
+### Optional local CellGemma
+
+The Cell tab walks through public examples: A549 with trametinib or panobinostat, or K562 with a MYC, TP53, EGFR, KRAS, PTEN, or MDM2 knockdown. Local runs also return residual change values for the listed genes. Hugging Face can cover the two drug examples only. Other compounds and freeform SMILES are not accepted.
+
+1. Keep the [A003 model drive](#local-ai-storage-on-macos) connected. The 4-bit MLX export lives at `NRML_MODELS_DIR/cellgemma-mlx-4bit`.
+2. Install the APFS runtime once with `uv venv --python 3.12 --seed .cell-runtime` and `uv pip install --python .cell-runtime/bin/python mlx==0.32.5 mlx-lm==0.32.2 transformers==5.25.0 huggingface-hub==2.5.0 numpy==2.5.5 safetensors==0.8.0`. If installing from an exFAT cache, delete AppleDouble files (`._*`) under `.cell-runtime` before importing Transformers.
+3. Run `npm run ai:cell` and wait for the listening message. In another terminal run the app as usual. Use Ctrl+C in the model terminal before disconnecting the drive.
+
+This conversion is community-maintained. A 128-token preview on the development M4 used about 5 GB peak MLX memory and finished in about 14 seconds after a 7-second load. Quantization can change gene ranks. Hugging Face remains the fallback when the adapter is stopped.
 
 ### Run NRML One locally
 
@@ -153,3 +177,5 @@ The summary must be plain text of 1–4,000 characters. The endpoint must implem
 Field definitions and model-specific allowlists live in `src/lib/health-signals.mjs`. One receives all supported numeric metrics. Pulse receives sleep, recovery, resting heart rate and HRV. Motion receives steps and strain. Medical records, uploaded files, raw sensor streams and lab results are excluded from the weekly summary integration.
 
 Run `node --test tests/health-signals.test.mjs` to test input validation, date handling, model routing and response checks.
+
+Public waitlist, preorder interest and newsletter signups use the `site_signup` table. Run `psql "$DATABASE_URL" -f scripts/sql/site-signup.sql` once per database before deploying, or apply the equivalent Drizzle schema. A unique index combines email, signup type and product. New entries notify info@nrmlsss.com through Resend after storage. A repeated signup succeeds without a second notification. No payment, reservation or automated mailing campaign is created.

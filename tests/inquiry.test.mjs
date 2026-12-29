@@ -26,14 +26,18 @@ test("invalid, oversized and spam submissions fail validation", () => {
   }
 });
 
-test("inquiries notify the fixed team inbox with a reply address and a plain text body", async (t) => {
+test("inquiries notify the appropriate alias with a reply address and a plain text body", async (t) => {
   const env = process.env;
   process.env = { ...env, RESEND_API_KEY: "mock" };
   t.after(() => { process.env = env; });
   const send = t.mock.method(globalThis, "fetch", async () => new Response("{}"));
   await notifyTeam(parseInquiry({ ...sample, topic: "Investment" }));
   const body = JSON.parse(send.mock.calls[0].arguments[1].body);
-  assert.deepEqual(body.to, ["info@nrmlsss.com"]);
+  assert.deepEqual(body.to, ["divine@nrmlsss.com"]);
+  for (const topic of ["Research partnership", "Clinical collaboration"]) {
+    await notifyTeam(parseInquiry({ ...sample, topic }));
+    assert.deepEqual(JSON.parse(send.mock.calls.at(-1).arguments[1].body).to, ["research@nrmlsss.com"]);
+  }
   assert.equal(body.reply_to, "test@example.org");
   assert.ok(body.subject.includes("Investment"));
   assert.ok(body.text.includes(sample.message.trim()));

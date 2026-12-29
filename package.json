@@ -11,7 +11,9 @@
     "db:push": "drizzle-kit push",
     "db:seed": "node src/db/seed.js",
     "db:studio": "drizzle-kit studio",
-    "ai:one": "node --env-file=.env.development.local scripts/ai-storage.mjs run env PYTHONPATH=.nrml-runtime python3.11 -u scripts/nrml_one.py"
+    "ai:one": "node --env-file=.env.development.local scripts/ai-storage.mjs run env PYTHONPATH=.nrml-runtime python3.11 -u scripts/nrml_one.py",
+    "ai:visual:setup": "node scripts/ai-storage.mjs run sh scripts/visual-install.sh && node scripts/ai-storage.mjs run python3.11 scripts/visual_download.py",
+    "ai:cell": "node scripts/ai-storage.mjs run .cell-runtime/bin/python -u scripts/cellgemma_local.py --serve"
   },
   "dependencies": {
     "@better-auth/drizzle-adapter": "^1.6.25",

@@ -1,0 +1,365 @@
+.nrmlss-app .app-wearable { gap: 1.25rem; }
+
+.nrmlss-app .wearable-soon {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(10rem, 0.7fr);
+  gap: 1.25rem;
+  align-items: center;
+}
+
+.nrmlss-app .wearable-soon h2 {
+  max-width: 18ch;
+  font-size: 1.65rem;
+}
+
+.wearable-soon-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 10rem;
+}
+
+.nrmlss-app .wearable-soon-art svg {
+  width: 9.5rem;
+  height: 9.5rem;
+}
+
+.nrmlss-app .wearable-soon-art > svg:last-child {
+  position: absolute;
+}
+
+.nrmlss-app .wearable-soon-art svg:first-child {
+  width: 1.8rem;
+  height: 1.8rem;
+  z-index: 1;
+}
+
+.wearable-stores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+
+.wearable-stores span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.4rem;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid var(--app-line);
+  border-radius: 999px;
+  background: #fff;
+  font-size: 0.86rem;
+  font-weight: 500;
+}
+
+.nrmlss-app .wearable-stores svg,
+.nrmlss-app .wearable-tabs svg,
+.nrmlss-app .wearable-index-top svg,
+.nrmlss-app .wearable-icon-badge svg,
+.nrmlss-app .wearable-clinical-more svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.wearable-section-head {
+  display: grid;
+  gap: 0.9rem;
+  margin-bottom: 1rem;
+}
+
+.wearable-section-head h2,
+.wearable-impact-stage h3,
+.wearable-clinical-cell h3 {
+  margin: 0;
+  letter-spacing: -0.04em;
+  font-weight: 500;
+}
+
+.wearable-section-head h2 {
+  max-width: 16ch;
+  font-size: clamp(1.8rem, 3vw, 2.6rem);
+  line-height: 1.05;
+}
+
+.wearable-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+}
+
+.nrmlss-app .wearable-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0 0.35rem;
+  color: var(--app-muted);
+  font-size: 0.92rem;
+  border-bottom: 1.5px solid transparent;
+}
+
+.nrmlss-app .wearable-tabs button.is-active {
+  color: var(--app-ink);
+  border-bottom-color: #121212;
+}
+
+.wearable-impact-stage,
+.wearable-clinical-cell,
+.nrmlss-app .wearable-index-card,
+.nrmlss-app .wearable-clinical-more {
+  border: 1px solid var(--app-line);
+  background: #fff;
+  border-radius: 1.3rem;
+}
+
+.wearable-impact-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(16rem, 0.95fr);
+  gap: 1.25rem;
+  align-items: center;
+  padding: clamp(1.25rem, 2vw, 2rem);
+}
+
+.wearable-impact-title {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.wearable-icon-badge {
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 999px;
+  background: #f6f6f6;
+}
+
+.nrmlss-app .wearable-art {
+  width: 100%;
+  max-width: 28rem;
+  max-height: 14rem;
+  height: auto;
+  justify-self: center;
+}
+
+.nrmlss-app .wearable-art text {
+  font-family: var(--font-host-grotesk), sans-serif;
+}
+
+.wearable-impact-stage h3 {
+  font-size: clamp(1.8rem, 3vw, 2.8rem);
+  margin: 0.2rem 0 0.5rem;
+}
+
+.wearable-impact-stage p,
+.wearable-clinical-cell li,
+.wearable-band-link {
+  color: var(--app-muted);
+}
+
+.wearable-marker-label,
+.wearable-clinical-count {
+  margin: 1.1rem 0 0.65rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--app-muted);
+}
+
+.wearable-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.wearable-pills span {
+  padding: 0.4rem 0.7rem;
+  border-radius: 999px;
+  background: #f6f6f6;
+  font-size: 0.84rem;
+}
+
+.wearable-pills .is-more {
+  background: #121212;
+  color: #fff;
+}
+
+.wearable-impact-index {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.7rem;
+  margin-top: 0.85rem;
+}
+
+.nrmlss-app .wearable-index-card {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.95rem 1rem;
+  text-align: left;
+}
+
+.wearable-index-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--app-muted);
+  font-size: 0.78rem;
+}
+
+.wearable-index-card small {
+  color: var(--app-muted);
+  font-size: 0.78rem;
+}
+
+.wearable-catalog-chart {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: 1rem;
+  align-items: center;
+  margin-bottom: 0.85rem;
+  padding: 1.2rem 1.25rem;
+  border: 1px solid var(--app-line);
+  border-radius: 1.3rem;
+  background: #fff;
+}
+
+.wearable-catalog-chart h3 {
+  margin: 0.15rem 0 0.4rem;
+  font-size: 1.25rem;
+  letter-spacing: -0.03em;
+  font-weight: 500;
+}
+
+.wearable-catalog-chart p {
+  margin: 0;
+  color: var(--app-muted);
+}
+
+.wearable-catalog-plot {
+  min-width: 0;
+  width: 100%;
+}
+
+.nrmlss-app .wearable-bars {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.nrmlss-app .wearable-bars text {
+  font-family: var(--font-host-grotesk), sans-serif;
+}
+
+.wearable-clinical-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.85rem;
+}
+
+.nrmlss-app .wearable-ring {
+  width: 4.2rem;
+  height: 4.2rem;
+}
+
+.nrmlss-app .wearable-index-card.is-active {
+  border-color: #121212;
+  box-shadow: inset 0 0 0 0.5px #121212;
+}
+
+.wearable-clinical-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.wearable-clinical-cell {
+  padding: 1.2rem 1.2rem 1.05rem;
+}
+
+.wearable-clinical-cell h3 {
+  font-size: 1.2rem;
+}
+
+.wearable-clinical-count {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.45rem;
+}
+
+.wearable-clinical-cell ul {
+  list-style: none;
+  margin: 0.4rem 0 0;
+  padding: 0;
+}
+
+.wearable-clinical-cell li {
+  padding: 0.28rem 0;
+  font-size: 0.92rem;
+}
+
+.nrmlss-app .wearable-clinical-more {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-start;
+  gap: 0.35rem;
+  min-height: 14rem;
+  padding: 1.2rem 1.2rem 1.05rem;
+  background: #f6f6f6;
+  text-align: left;
+}
+
+.wearable-clinical-more em {
+  font-style: normal;
+  font-size: 1.5rem;
+  letter-spacing: -0.04em;
+}
+
+.wearable-clinical-more strong {
+  font-size: 1.15rem;
+  font-weight: 500;
+}
+
+.wearable-clinical-more span {
+  color: var(--app-muted);
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.wearable-band-link {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.wearable-band-link a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+@media (max-width: 1200px) {
+  .wearable-impact-stage,
+  .wearable-catalog-chart,
+  .nrmlss-app .wearable-soon {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 1100px) {
+  .wearable-impact-index,
+  .wearable-clinical-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .wearable-impact-index,
+  .wearable-clinical-grid {
+    grid-template-columns: 1fr;
+  }
+}

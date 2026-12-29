@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { FiActivity, FiArrowUp, FiBookOpen, FiCamera, FiChevronDown, FiClock, FiFileText, FiGrid, FiLock, FiMaximize2, FiPlus, FiUploadCloud, FiX } from "react-icons/fi";
+import { FiActivity, FiArrowUp, FiBookOpen, FiCamera, FiChevronDown, FiClock, FiFileText, FiCircle, FiImage, FiLock, FiMaximize2, FiPlus, FiUploadCloud, FiX } from "react-icons/fi";
 import { checkLabPage, compareMedicalImages, locateAnatomy, readMedicalImage, removeVisionReport, saveVisionReport, selectLabTests } from "@/app/app/actions";
 import { answerLabQuestion } from "@/lib/ask-labs.mjs";
 import { safetyResponse } from "@/lib/ask-nrml.mjs";
@@ -9,6 +9,8 @@ import { combineReadings, compareResult, glossary, mapAnatomyBox, markers, revie
 import { labPageImage, readReport, squarePadImage } from "@/lib/vision-reader.mjs";
 import { CHECK_PROMPT, isMedGemmaCheck, LabCheckPreview, LabCheckResult } from "./LabCheck";
 import { NrmlActions, NrmlSolving, NrmlWelcome } from "./NrmlWelcome";
+import VisualStudio from "@/app/app/visual/VisualStudio";
+import CellExplorer from "@/app/app/cell/CellExplorer";
 import "./NrmlVision.css";
 
 const dateFormat = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" });
@@ -1110,7 +1112,7 @@ function exampleFile(second) {
   return new File([text], `Example ${date}.txt`, { type: "text/plain" });
 }
 
-export default function NrmlVision({ preview, active, localVision, onAsk, userName, children, onBiomarkers, reports, setReports, selected, setSelected, view, setView }) {
+export default function NrmlVision({ preview, active, localVision, onAsk, userName, onBiomarkers, reports, setReports, selected, setSelected, view, setView }) {
   const [privacy, setPrivacy] = useState(false);
 
   const [draft, setDraft] = useState(null);
@@ -1248,10 +1250,12 @@ export default function NrmlVision({ preview, active, localVision, onAsk, userNa
     setError("");
   }
 
+  const standalone = view === "cell" || view === "visual";
   const tabs = [
     ["upload", draft ? "Review" : "Upload", FiUploadCloud],
     ["history", "History", FiClock],
-    ["panels", "Lab panels", FiGrid],
+    ["cell", "NRML Cell", FiCircle],
+    ...(process.env.NODE_ENV === "development" ? [["visual", "NRML Visual", FiImage]] : []),
   ];
   const tryExample = () => upload(exampleFile(example === 2), true);
   const actions = [
@@ -1270,19 +1274,19 @@ export default function NrmlVision({ preview, active, localVision, onAsk, userNa
   ].filter(Boolean);
 
   return (
-    <section aria-label="NRML Vision" className="app-view model-workspace">
+    <section aria-label="Labs" className="app-view model-workspace">
       <div className="model-toolbar">
-        <div className="model-switcher" role="group" aria-label="Vision workspace">
+        <div className={tabs.length === 4 ? "model-switcher visual-tabs" : "model-switcher"} role="group" aria-label="Labs workspace">
           {tabs.map(([id, title, Icon]) => (
             <button key={id} type="button" aria-pressed={view === id} disabled={saving || Boolean(progress)}
               onClick={() => show(id)}><Icon aria-hidden="true" />{title}</button>
           ))}
         </div>
-        {!draft && <button className="ask-week-toggle" type="button" aria-expanded={privacy}
+        {!standalone && !draft && <button className="ask-week-toggle" type="button" aria-expanded={privacy}
           aria-controls="vision-privacy" onClick={() => setPrivacy(!privacy)}>
           <FiLock aria-hidden="true" /> Reading &amp; privacy <FiChevronDown aria-hidden="true" />
         </button>}
-        <div className="ask-week" id="vision-privacy" hidden={!privacy || Boolean(draft)}>
+        <div className="ask-week" id="vision-privacy" hidden={standalone || !privacy || Boolean(draft)}>
           <p>Reports are read in your browser. PDFs can have up to 20 pages. Review each result before confirming.</p>
           {localVision && <p>{preview ? "Example reports, sample images, and medical images are read on this Mac. A current image can be compared with a prior one, and visible chest anatomy can be marked."
             : "Reports and medical images are read on this Mac. The local model reads first, then you confirm lab values."}</p>}
@@ -1290,7 +1294,7 @@ export default function NrmlVision({ preview, active, localVision, onAsk, userNa
             : "Only confirmed measurements, entered ranges, collection dates and page numbers are saved. Medical images are not saved."}</p>
         </div>
       </div>
-      {error && <p role="alert">{error}</p>}
+      {!standalone && error && <p role="alert">{error}</p>}
       <div hidden={view !== "upload"} ref={reviewPanel} tabIndex={-1}>
         {draft ? (
           <div className="vision vision-review-shell">
@@ -1373,7 +1377,8 @@ export default function NrmlVision({ preview, active, localVision, onAsk, userNa
           </div>
         </div>
       )}
-      {view === "panels" && children}
+      {process.env.NODE_ENV === "development" && <VisualStudio preview={preview} visible={view === "visual"} />}
+      {view === "cell" && <CellExplorer preview={preview} />}
     </section>
   );
 }

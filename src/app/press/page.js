@@ -15,7 +15,7 @@ export default function PressPage() {
         {
           title: "Media contact",
           body: "For interviews and press kits, reach the NRMLSS team through Touchpoint.",
-          href: "/touchpoint",
+          href: "/touchpoint?topic=press",
           linkLabel: "Contact",
         },
         {

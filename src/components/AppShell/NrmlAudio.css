@@ -1,24 +1,76 @@
-.voice { width:min(100%,46rem); margin:clamp(1rem,4vh,4rem) auto 6rem; min-width:0; }
-.voice-panel, .voice-result { padding:clamp(1rem,3vw,2.4rem); border:1px solid var(--app-line); border-radius:1.65rem; }
-.voice-panel { text-align:center; background:radial-gradient(ellipse at top,#e9e5ff,transparent 64%),white; }
-.voice-result { background:white; margin-top:1rem; }
-.voice-wave { display:flex; align-items:center; gap:0.55%; height:6rem; max-width:24rem; margin:0 auto 1rem; }
-.voice-wave i { flex:1; background:linear-gradient(#8474c9,#413479); border-radius:1rem; }
-.nrmlss-app .voice h2 { font-weight:500; font-size:clamp(1.6rem,3vw,2.35rem); letter-spacing:-.05em; overflow-wrap:anywhere; }
-.nrmlss-app .voice p { color:#58575e; margin:.75rem auto; font-size:.97rem; max-width:44ch; }
-.nrmlss-app .voice [role=alert] { color:#923e2e; }
-.nrmlss-app .voice svg { width:1em; height:1em; vertical-align:middle; }
-.voice-tools { display:flex; flex-wrap:wrap; justify-content:center; gap:.6rem; margin:1.5rem 0; }
-.nrmlss-app .voice button { display:inline-flex; align-items:center; gap:.45rem; font-size:.95rem; border-radius:2rem; border:1px solid #dedde2; padding:.8rem 1.1rem; }
-.nrmlss-app .voice button:hover { box-shadow:0 3px 12px #3c276615; border-color:#9887cd; }
-.nrmlss-app .voice small { color:#626068; }
-.voice audio { display:block; margin:1rem auto 0; width:min(100%,26rem); }
-.voice-result textarea { display:block; margin-top:.6rem; width:100%; font:400 1.05rem/1.55 var(--font-host-grotesk),sans-serif; color:#161616; background:#fafafa; border:1px solid #e1e1e1; border-radius:.85rem; padding:1rem; resize:vertical; user-select:text; }
-.voice-result .voice-tools { justify-content:flex-start; margin:1rem 0 0; }
-.nrmlss-app .voice-result p { margin:.6rem 0; max-width:none; font-size:.86rem; }
+.audio-stage { width: min(100%, 46rem); margin: 0 auto; }
+.audio-panel, .audio-card {
+  padding: 1.1rem 1.2rem;
+  border: 1px solid var(--app-line);
+  border-radius: 1.2rem;
+  background: #fff;
+}
+.audio-panel { text-align: center; }
+.voice-wave { display: flex; align-items: center; gap: 0.55%; height: 4.6rem; max-width: 24rem; margin: 0 auto 0.8rem; }
+.voice-wave i { flex: 1; background: #121212; border-radius: 1rem; }
+.nrmlss-app .audio-stage h2 { font-weight: 500; font-size: clamp(1.35rem, 3vw, 1.9rem); letter-spacing: -0.04em; overflow-wrap: anywhere; }
+.nrmlss-app .audio-stage p, .audio-lock { color: var(--app-muted); }
+.audio-card textarea {
+  display: block; width: 100%; margin-top: 0.55rem; font: 400 1.02rem/1.55 var(--font-host-grotesk), sans-serif;
+  color: #161616; background: #fafafa; border: 1px solid #e1e1e1; border-radius: 0.85rem; padding: 0.9rem; resize: vertical;
+}
+.audio-tools, .audio-start { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; }
+.audio-card .audio-tools { justify-content: flex-start; margin-top: 0.8rem; }
+.nrmlss-app .audio-start button, .nrmlss-app .audio-tools button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;
+  min-height: 2.7rem; padding: 0.7rem 1.05rem; border: 1px solid #dedde2; border-radius: 999px;
+  background: #fff; color: #161616;
+}
+.nrmlss-app .audio-start .audio-record {
+  background: #121212; border-color: #121212; color: #fff;
+}
+.nrmlss-app .audio-start .audio-record svg { color: #fff; }
+.audio-features {
+  width: min(46rem, calc(100% - 2rem));
+  margin: 0.2rem auto 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.8rem;
+}
+.nrmlss-app .audio-features button, .audio-features article {
+  display: grid; align-content: start; gap: 0.4rem; text-align: left;
+  padding: 1rem 1.05rem; border: 1px solid var(--app-line); border-radius: 1.1rem; background: #fff;
+}
+.nrmlss-app .audio-features svg { width: 1.05rem; height: 1.05rem; color: #121212; }
+.audio-features strong { font-weight: 560; }
+.audio-features small { color: var(--app-muted); line-height: 1.45; }
+.nrmlss-app .audio-features button:hover { border-color: #121212; }
+.nrmlss-app .audio-markers button, .nrmlss-app .audio-topic button {
+  display: grid; grid-template-columns: auto 1fr; gap: 0.7rem; align-items: start; width: 100%;
+  border: 1px solid #dedde2; border-radius: 1rem; padding: 0.7rem 0.9rem; background: #fff; text-align: left;
+}
+.audio-markers, .audio-topic { display: grid; gap: 0.5rem; margin-top: 0.7rem; }
+.audio-markers strong, .audio-topic strong { font-weight: 500; white-space: nowrap; }
+.nrmlss-app .audio-topic h3 { margin: 0.2rem 0 0; font-size: 1.05rem; letter-spacing: -0.02em; font-weight: 500; }
+.audio-review { margin-top: 1rem; padding-top: 0.9rem; border-top: 1px solid var(--app-line); }
+.audio-review p { margin: 0; }
+.audio-review-topics { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.7rem; }
+.audio-review-topics span {
+  padding: 0.35rem 0.7rem; border: 1px solid var(--app-line); border-radius: 999px; background: #fafafa; font-size: 0.86rem;
+}
+.nrmlss-app .audio-energy { display: block; width: 100%; height: auto; margin: 0.6rem 0 0.9rem; }
+.audio-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.7rem; margin: 0; }
+.audio-stats div { padding: 0.7rem 0.8rem; border: 1px solid var(--app-line); border-radius: 0.9rem; background: #fafafa; }
+.audio-stats dt { color: var(--app-muted); font-size: 0.82rem; }
+.audio-stats dd { margin: 0.2rem 0 0; font-weight: 500; }
+.audio-compare { width: 100%; margin-top: 1rem; border-collapse: collapse; }
+.audio-compare caption { text-align: left; color: var(--app-muted); margin-bottom: 0.45rem; }
+.audio-compare th, .audio-compare td { border-top: 1px solid var(--app-line); padding: 0.45rem 0.2rem; text-align: left; font-weight: 400; }
+.audio-lock { display: block; text-align: center; margin-top: 0.4rem; }
+.nrmlss-app .audio-stage [role=alert] { color: #923e2e; }
+.audio-panel audio { display: block; margin: 0.8rem auto 0; width: min(100%, 26rem); }
 @container (max-width: 42rem) {
-  .model-switcher.has-audio { grid-template-columns:repeat(2,1fr); }
+  .model-switcher.has-audio { grid-template-columns: repeat(2, 1fr); }
+  .model-switcher.has-scholar,
+  .model-switcher.has-atlas { grid-template-columns: repeat(2, 1fr); }
+  .audio-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .audio-features { grid-template-columns: 1fr; }
 }
 @container (max-width: 51rem) {
-  .model-toolbar:has(.has-audio) { grid-template-columns:1fr; }
+  .model-toolbar:has(.has-audio) { grid-template-columns: 1fr; }
 }

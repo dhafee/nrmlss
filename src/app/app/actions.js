@@ -12,7 +12,9 @@ import { auth } from "@/lib/auth";
 import { clearAskTurns, getAskTurns, getWeeklySnapshots, saveAskTurn } from "@/lib/app-data";
 import { buildWeek, metrics, modelReadings, parseCheckIn } from "@/lib/health-signals.mjs";
 import { sampleWeek } from "@/lib/sample-week.mjs";
-import { localDemoEnabled, localVisionEnabled, gatewayConfig, requestSummary, requestVision, requestAudio } from "@/lib/nrml-gateway.mjs";
+import { localDemoEnabled, localVisionEnabled, gatewayConfig, requestSummary, requestVision, requestAudio, requestAudioTask, requestScholar, requestAtlas } from "@/lib/nrml-gateway.mjs";
+import { searchScholar, searchAtlas } from "@/lib/live-research.mjs";
+import { markerAnswer } from "@/lib/audio-analysis.mjs";
 import { answerQuestion, safetyResponse } from "@/lib/ask-nrml.mjs";
 import { anatomyRegions, cleanReading, labSuggestions, markers, sampleReport } from "@/lib/vision.mjs";
 
@@ -293,6 +295,35 @@ export async function askSample(question, consent, previous) {
 }
 
 // Local development only. No file name, account ID or chat history is forwarded.
+export async function askScholar({ question, preview }) {
+  const h = await headers();
+  const text = cleanQuestion(question);
+  if (process.env.NODE_ENV !== "development" || !text || text.length > 500) {
+    return { error: "Ask a shorter research question." };
+  }
+  if (h.get("origin") !== `http://${h.get("host")}`) return { error: "Open Scholar on the local development server." };
+  if (!preview && !await auth.api.getSession({ headers: h })) return { error: "Sign in locally to use Scholar." };
+  const warning = safetyResponse(text);
+  if (warning) return { summary: warning, safety: true, papers: [], sources: [] };
+  return searchScholar(text, localVisionEnabled(h) ? (question, passages) =>
+    requestScholar({ task: "select_scholar_passages", question, passages }) : null);
+}
+
+// Local development only. Only fixed city coordinates are used for external requests.
+export async function askAtlas({ question, preview }) {
+  const h = await headers();
+  const text = cleanQuestion(question);
+  if (process.env.NODE_ENV !== "development" || !text || text.length > 500) {
+    return { error: "Ask a shorter Atlas question." };
+  }
+  if (h.get("origin") !== `http://${h.get("host")}`) return { error: "Open Atlas on the local development server." };
+  if (!preview && !await auth.api.getSession({ headers: h })) return { error: "Sign in locally to use Atlas." };
+  const warning = safetyResponse(text);
+  if (warning) return { summary: warning, safety: true, places: [], coverage: [], sources: [] };
+  return searchAtlas(text, localVisionEnabled(h) ? (question, passages) =>
+    requestAtlas({ task: "select_atlas_passages", question, passages }) : null);
+}
+
 export async function transcribeVoice(pcm) {
   const h = await headers();
   if (!localVisionEnabled(h) || h.get("origin") !== "http://" + h.get("host")) {
@@ -310,4 +341,37 @@ export async function transcribeVoice(pcm) {
     return { error: "Local transcription failed. Check that NRML is running and try again." };
   }
   return { error: "No transcript returned. Try a clearer recording." };
+}
+
+export async function askAudio({ question, segments }) {
+  const h = await headers();
+  const text = cleanQuestion(question);
+  if (!localVisionEnabled(h) || h.get("origin") !== "http://" + h.get("host")) {
+    return { error: "Open NRML Audio on the local development server." };
+  }
+  if (!text || text.length > 500) return { error: "Ask a shorter question about this clip." };
+  if (!Array.isArray(segments) || !segments.length || segments.length > 16
+      || !segments.every(item => item && Number.isInteger(item.id) && typeof item.text === "string"
+        && item.text.trim() && item.text.length <= 400
+        && Number.isFinite(item.start) && Number.isFinite(item.end))) {
+    return { error: "Transcribe a clip before asking about a time marker." };
+  }
+  const warning = safetyResponse(text);
+  if (warning) return { summary: warning, safety: true, markers: [] };
+  const clean = segments.map(item => ({
+    id: item.id, text: item.text.trim(), start: item.start, end: item.end,
+  }));
+  try {
+    const { ids } = await requestAudioTask({
+      task: "select_audio_segments",
+      question: text,
+      segments: clean.map(item => item.text),
+    });
+    if (Array.isArray(ids) && ids.every(id => Number.isInteger(id) && id > 0 && id <= clean.length)) {
+      return { ...markerAnswer(text, clean, [...new Set(ids)]), fallback: false };
+    }
+  } catch {
+    // Keep the transcript match if the local model is busy or still on the previous adapter.
+  }
+  return { ...markerAnswer(text, clean), fallback: true };
 }

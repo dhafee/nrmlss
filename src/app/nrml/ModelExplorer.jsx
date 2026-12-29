@@ -23,7 +23,7 @@ function Mark({ name }) {
 
 export default function ModelExplorer({ local }) {
   const [name, setName] = useState("One");
-  const demo = local && { One: "nrml", Vision: "labs", Audio: "audio" }[name];
+  const demo = local && { One: "nrml", Vision: "labs", Audio: "audio", Scholar: "scholar", Atlas: "atlas" }[name];
 
   useEffect(() => {
     function sync() {
@@ -84,9 +84,9 @@ export default function ModelExplorer({ local }) {
           ))}
         </div>
         <div className="pg-links">
-          <a href={`mailto:dispatch@nrmlss.co?subject=NRML%20${name}%20access`} data-transition-ignore="true">
+          <Link href={`/touchpoint?topic=developers&model=${encodeURIComponent(name)}`}>
             Request access <FiArrowUpRight />
-          </a>
+          </Link>
           <Link href="/developers">Build with NRML <FiArrowRight /></Link>
           {demo && <Link href={`/app/preview?tab=${demo}`}>Local workspace <FiArrowUpRight /></Link>}
         </div>

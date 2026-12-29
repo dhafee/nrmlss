@@ -219,7 +219,7 @@ export default function NrmlssLabPage() {
         <div className="container lab-close-inner">
           <h2><Scramble>Reserve early access to NRMLSS Lab.</Scramble></h2>
           <p>
-            Preorder hardware for priority fulfillment, or join the waitlist for
+            Request preorder updates, or join the waitlist for
             launch updates.
           </p>
           <Link href="/waitlist/nrmlss-band-4?mode=preorder" className="lab-cta">

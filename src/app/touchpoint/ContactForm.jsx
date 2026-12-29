@@ -12,7 +12,7 @@ const errors = {
   error: `We couldn’t confirm your submission. Please try again or email ${contactEmail}.`,
 };
 
-export default function ContactForm({ initialTopic = "" }) {
+export default function ContactForm({ initialTopic = "", model = "" }) {
   const [status, setStatus] = useState("");
   const [pending, startTransition] = useTransition();
   const feedback = useRef(null);
@@ -88,7 +88,7 @@ export default function ContactForm({ initialTopic = "" }) {
         </label>
         <label className="contact-wide">
           Message
-          <textarea name="message" rows={4} required maxLength={limits.message}
+          <textarea name="message" rows={4} defaultValue={model ? `I’m requesting access to NRML ${model}. ` : ""} required maxLength={limits.message}
             data-lenis-prevent="" aria-describedby="contact-privacy" placeholder="How can we help?" />
         </label>
       </fieldset>

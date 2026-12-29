@@ -232,6 +232,22 @@ def plain_text(text, limit):
     return text
 
 
+def select_passages(engine, question, passages):
+    prompt = ("Select up to four relevant passage IDs from the list. Respond ONLY with "
+              "comma-separated integers. Respond 0 if unrelated or requesting medical advice.\n"
+              + "\n".join(f"{i}. {text}" for i, text in enumerate(passages, 1))
+              + "\nQuestion: " + question + "\nIDs:")
+    result = generate(engine, prompt, 16)
+    if result == "0":
+        return []
+    if not re.fullmatch(r"\d{1,2}(?:\s*,\s*\d{1,2}){0,3}", result):
+        raise RuntimeError("Invalid selection")
+    ids = list(dict.fromkeys(map(int, result.split(","))))
+    if not all(1 <= n <= len(passages) for n in ids):
+        raise RuntimeError("Unknown passage")
+    return ids
+
+
 def select_tests(engine, question, names):
     prompt = ("Select up to three relevant test IDs from the list. Respond ONLY with "
               "comma-separated integers. Respond 0 if unrelated or requesting medical advice.\n"
@@ -287,7 +303,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         self.connection.settimeout(5)
-        if self.path not in ("/summarize", "/vision", "/audio") or not hmac.compare_digest(
+        if self.path not in ("/summarize", "/vision", "/audio", "/scholar", "/atlas") or not hmac.compare_digest(
                 self.headers.get("Authorization", "").encode(), self.server.auth):
             return self.reply(403)
         try:
@@ -306,6 +322,11 @@ class Handler(BaseHTTPRequestHandler):
                 facts = observations(req["readings"])
             elif self.path == "/audio" and task == "transcribe_audio":
                 message = audio_message(req)
+            elif self.path == "/audio" and task == "select_audio_segments":
+                segments = req["segments"]
+                if (not isinstance(segments, list) or not 1 <= len(segments) <= 16
+                        or not all(isinstance(text, str) and 1 <= len(text) <= 400 for text in segments)):
+                    raise ValueError()
             elif self.path == "/vision" and task == "read_lab_page":
                 message = lab_message(req)
             elif self.path == "/vision" and task == "read_medical_image":
@@ -322,6 +343,16 @@ class Handler(BaseHTTPRequestHandler):
                 names = req["names"]
                 if (not isinstance(names, list) or not 1 <= len(names) <= 100
                         or not all(isinstance(n, str) and re.fullmatch(r"[\w ()-]{1,64}", n) for n in names)):
+                    raise ValueError()
+            elif self.path == "/scholar" and task == "select_scholar_passages":
+                passages = req["passages"]
+                if (not isinstance(passages, list) or not 1 <= len(passages) <= 16
+                        or not all(isinstance(text, str) and 1 <= len(text) <= 400 for text in passages)):
+                    raise ValueError()
+            elif self.path == "/atlas" and task == "select_atlas_passages":
+                passages = req["passages"]
+                if (not isinstance(passages, list) or not 1 <= len(passages) <= 16
+                        or not all(isinstance(text, str) and 1 <= len(text) <= 400 for text in passages)):
                     raise ValueError()
             else:
                 raise ValueError()
@@ -348,6 +379,12 @@ class Handler(BaseHTTPRequestHandler):
                 result = {"transcript": plain_text(generate(engine, message, 500), 4000)}
             elif task == "select_lab_tests":
                 result = {"ids": select_tests(engine, q, names)}
+            elif task == "select_scholar_passages":
+                result = {"ids": select_passages(engine, q, passages)}
+            elif task == "select_atlas_passages":
+                result = {"ids": select_passages(engine, q, passages)}
+            elif task == "select_audio_segments":
+                result = {"ids": select_passages(engine, q, segments)}
             else:
                 result = {"summary": summarize(engine, q, facts)}
         except Exception as error:
@@ -376,5 +413,5 @@ if __name__ == "__main__":
                        max_num_images=2, max_vision_tokens_per_image=280,
                        max_num_tokens=2048, cache_dir=":nocache") as engine:
             server.engine = engine
-            print("NRML One + Vision + Audio listening on 127.0.0.1:3117", flush=True)
+            print("NRML One + Vision + Audio + Scholar + Atlas listening on 127.0.0.1:3117", flush=True)
             server.serve_forever()
