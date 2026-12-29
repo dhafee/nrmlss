@@ -17,7 +17,7 @@ test("sign-in delivery uses server configuration and keeps the code out of the s
   assert.deepEqual(body.to, ["user@example.com"]);
   assert.match(body.text, /012345/);
   assert.match(body.html, /012345/);
-  assert.match(body.html, /email\/logo\.png/);
+  assert.match(body.html, /email\/logo-v2\.png/);
   assert.doesNotMatch(body.subject, /012345/);
 
   send.mock.mockImplementation(async () => new Response("private details", { status: 403 }));

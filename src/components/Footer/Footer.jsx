@@ -16,7 +16,6 @@ const footerNav = [
     title: "Resources",
     links: [
       { label: "Developers", href: "/developers" },
-      { label: "Investor deck", href: "/pitch" },
       { label: "Careers", href: "/careers" },
       { label: "Press", href: "/press" },
     ],

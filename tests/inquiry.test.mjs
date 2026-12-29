@@ -41,7 +41,7 @@ test("inquiries notify the appropriate alias with a reply address and a plain te
   assert.equal(body.reply_to, "test@example.org");
   assert.ok(body.subject.includes("Investment"));
   assert.ok(body.text.includes(sample.message.trim()));
-  assert.match(body.html, /email\/logo\.png/);
+  assert.match(body.html, /email\/logo-v2\.png/);
   assert.match(body.html, /A new study/);
 });
 

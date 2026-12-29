@@ -23,7 +23,7 @@ test("contact and signup notifications use the verified sender, HTML, and visito
     const body = JSON.parse(options.body);
     assert.equal(url, "https://api.resend.com/emails");
     assert.equal(body.from, "NRMLSS <noreply@nrmlsss.com>");
-    assert.match(body.html, /email\/logo\.png/);
+    assert.match(body.html, /email\/logo-v2\.png/);
     payloads.push(body);
     return new Response("{}");
   });

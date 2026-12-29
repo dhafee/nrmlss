@@ -9,7 +9,7 @@ test("email markup escapes visitor text and uses the public origin for the mark"
   try {
     assert.equal(publicSiteUrl(), "https://nrmlsss.com");
     const html = wrapEmail({ preview: "Hi", heading: "Note", bodyHtml: "<p>ok</p>" });
-    assert.match(html, /https:\/\/nrmlsss.com\/email\/logo\.png/);
+    assert.match(html, /https:\/\/nrmlsss.com\/email\/logo-v2\.png/);
     assert.match(html, /alt="nrmlss\."/);
   } finally {
     process.env = env;

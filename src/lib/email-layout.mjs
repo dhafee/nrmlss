@@ -14,8 +14,11 @@ export function escapeHtml(value) {
   }[character]));
 }
 
+const sans = "Arial,Helvetica,sans-serif";
+const serif = "Georgia,'Times New Roman',Times,serif";
+
 export function wrapEmail({ preview, heading, bodyHtml, origin = publicSiteUrl() }) {
-  const logo = `${origin}/email/logo.png`;
+  const logo = `${origin}/email/logo-v2.png`;
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -23,30 +26,29 @@ export function wrapEmail({ preview, heading, bodyHtml, origin = publicSiteUrl()
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NRMLSS</title>
 </head>
-<body style="margin:0;padding:0;background:#edf1e8;">
+<body style="margin:0;padding:0;background:#ffffff;">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;">${escapeHtml(preview)}</div>
-<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#edf1e8;">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#ffffff;">
   <tr>
-    <td align="center" style="padding:40px 16px;">
-      <table role="presentation" width="560" cellspacing="0" cellpadding="0" style="width:100%;max-width:560px;">
+    <td align="center" style="padding:48px 24px 56px;">
+      <table role="presentation" width="480" cellspacing="0" cellpadding="0" style="width:100%;max-width:480px;">
         <tr>
-          <td style="padding:0 0 28px;">
+          <td style="padding:0 0 36px;border-bottom:1px solid #eeeeee;">
             <a href="${origin}" style="text-decoration:none;">
-              <img src="${logo}" width="168" alt="nrmlss." style="display:block;width:168px;height:auto;border:0;">
+              <img src="${logo}" width="112" alt="nrmlss." style="display:block;width:112px;height:auto;border:0;background:transparent;">
             </a>
           </td>
         </tr>
         <tr>
-          <td style="background:#ffffff;border:1px solid #d7dbd2;padding:32px 28px;">
-            <p style="margin:0 0 16px;font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:0.16em;text-transform:uppercase;color:#7d807a;">NRMLSS</p>
-            <h1 style="margin:0 0 20px;font-family:Arial,Helvetica,sans-serif;font-size:22px;line-height:1.2;font-weight:700;color:#0f0f0f;">${escapeHtml(heading)}</h1>
+          <td style="padding:32px 0 0;">
+            <h1 style="margin:0 0 20px;font-family:${sans};font-size:20px;line-height:1.3;font-weight:600;letter-spacing:-0.02em;color:#111111;">${escapeHtml(heading)}</h1>
             ${bodyHtml}
           </td>
         </tr>
         <tr>
-          <td style="padding:24px 4px 0;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.5;color:#7d807a;">
-            <a href="${origin}" style="color:#1f1f1f;text-decoration:none;">nrmlsss.com</a>
-            · Research and product updates, not medical advice.
+          <td style="padding:36px 0 0;border-top:1px solid #eeeeee;font-family:${sans};font-size:12px;line-height:1.6;color:#888888;">
+            <a href="${origin}" style="color:#111111;text-decoration:none;">nrmlsss.com</a><br>
+            Research and product updates. Not medical advice.
           </td>
         </tr>
       </table>
@@ -58,22 +60,22 @@ export function wrapEmail({ preview, heading, bodyHtml, origin = publicSiteUrl()
 }
 
 export function emailParagraph(text) {
-  return `<p style="margin:0 0 14px;font-family:Georgia,Times,serif;font-size:16px;line-height:1.55;color:#1f1f1f;">${escapeHtml(text)}</p>`;
+  return `<p style="margin:0 0 16px;font-family:${serif};font-size:16px;line-height:1.6;color:#333333;">${escapeHtml(text)}</p>`;
 }
 
 export function emailMeta(rows) {
   const items = rows.filter(([, value]) => value).map(([label, value]) => `
     <tr>
-      <td style="padding:8px 0;border-bottom:1px solid #edf1e8;font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:#7d807a;width:120px;vertical-align:top;">${escapeHtml(label)}</td>
-      <td style="padding:8px 0;border-bottom:1px solid #edf1e8;font-family:Georgia,Times,serif;font-size:15px;line-height:1.45;color:#0f0f0f;">${escapeHtml(value)}</td>
+      <td style="padding:10px 0;border-bottom:1px solid #f0f0f0;font-family:${sans};font-size:11px;letter-spacing:0.06em;text-transform:uppercase;color:#999999;width:108px;vertical-align:top;">${escapeHtml(label)}</td>
+      <td style="padding:10px 0;border-bottom:1px solid #f0f0f0;font-family:${serif};font-size:15px;line-height:1.45;color:#111111;">${escapeHtml(value)}</td>
     </tr>`).join("");
-  return `<table role="presentation" width="100%" cellspacing="0" cellpadding="0">${items}</table>`;
+  return `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:8px 0 20px;">${items}</table>`;
 }
 
 export function emailQuote(text) {
-  return `<p style="margin:16px 0 0;padding:14px 16px;background:#edf1e8;font-family:Georgia,Times,serif;font-size:15px;line-height:1.55;color:#1f1f1f;white-space:pre-wrap;">${escapeHtml(text)}</p>`;
+  return `<p style="margin:0 0 20px;padding:0 0 0 14px;border-left:2px solid #111111;font-family:${serif};font-size:15px;line-height:1.6;color:#333333;white-space:pre-wrap;">${escapeHtml(text)}</p>`;
 }
 
 export function emailCode(code) {
-  return `<p style="margin:8px 0 16px;padding:18px 16px;background:#0f0f0f;text-align:center;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:32px;letter-spacing:0.28em;color:#edf1e8;">${escapeHtml(code)}</p>`;
+  return `<p style="margin:8px 0 20px;padding:16px 0;border-top:1px solid #eeeeee;border-bottom:1px solid #eeeeee;text-align:center;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:28px;letter-spacing:0.32em;color:#111111;">${escapeHtml(code)}</p>`;
 }
