@@ -65,6 +65,8 @@ Without a key, login uses passwords. For local demos, open `/app/preview` direct
 
 ### Contact form
 
+The package build runs both form SQL scripts on Vercel production only, after Next builds. This requires a reachable PostgreSQL DATABASE_URL and permission to create missing tables and indexes. If setup fails, check the build log for the database error code. Custom build commands that skip the package build must run both SQL files separately. Preview environments need separate setup.
+
 `/touchpoint` saves inquiries to the separate `contact_inquiry` table. Use `scripts/contact-inquiry.sql` to add only this table and its index to an existing database, or use the normal Drizzle setup. Review messages in Drizzle Studio with `pnpm db:studio`. Repeated messages and more than three inquiries from one email address in ten minutes are blocked.
 
 When Resend is configured, investment inquiries notify `divine@nrmlsss.com`, research and clinical inquiries notify `research@nrmlsss.com`, and other inquiries notify `info@nrmlsss.com` with the visitor’s email as the reply address. The database is the inbox even if email delivery is unavailable. Notifications are not retried automatically.

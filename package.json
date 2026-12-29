@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "node scripts/vision-assets.mjs && next dev",
-    "build": "node scripts/vision-assets.mjs && next build",
+    "build": "node scripts/vision-assets.mjs && next build && node scripts/prepare-forms.mjs",
     "start": "next start",
     "ai:storage": "node scripts/ai-storage.mjs",
     "ai:run": "node scripts/ai-storage.mjs run",

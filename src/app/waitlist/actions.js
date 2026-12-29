@@ -1,5 +1,6 @@
 "use server";
 
+import { formErrorCode } from "@/lib/form-errors.mjs";
 import { after } from "next/server";
 import { db } from "@/db";
 import { siteSignup } from "@/db/schema";
@@ -25,7 +26,8 @@ export async function submitSignup(input) {
     }
     // Same response for repeat requests so visitors can't look up subscribers.
     return "received";
-  } catch {
+  } catch (error) {
+    console.error("waitlist database write failed", formErrorCode(error));
     return "error";
   }
 }

@@ -1,5 +1,6 @@
 "use server";
 
+import { formErrorCode } from "@/lib/form-errors.mjs";
 import { after } from "next/server";
 import { and, eq, gt, sql } from "drizzle-orm";
 import { db } from "@/db";
@@ -24,7 +25,8 @@ export async function submitInquiry(input) {
       return true;
     });
     if (!saved) return "limited";
-  } catch {
+  } catch (error) {
+    console.error("touchpoint database write failed", formErrorCode(error));
     return "error";
   }
 
