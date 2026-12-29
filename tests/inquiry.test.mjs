@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { parseInquiry, limits } from "../src/lib/inquiry.mjs";
-import { notifyTeam } from "../src/lib/resend.mjs";
+import { notifyTeam, sendInquiryMail } from "../src/lib/resend.mjs";
 
 const sample = {
   name: "  A. Example ", email: "Test@Example.org ",
@@ -41,5 +41,20 @@ test("inquiries notify the appropriate alias with a reply address and a plain te
   assert.equal(body.reply_to, "test@example.org");
   assert.ok(body.subject.includes("Investment"));
   assert.ok(body.text.includes(sample.message.trim()));
-  assert.equal(body.html, undefined);
+  assert.match(body.html, /email\/logo\.png/);
+  assert.match(body.html, /A new study/);
+});
+
+test("contact submissions email the desk and send the visitor a receipt", async (t) => {
+  const env = process.env;
+  process.env = { ...env, RESEND_API_KEY: "mock", BETTER_AUTH_URL: "https://nrmlsss.com" };
+  t.after(() => { process.env = env; });
+  const send = t.mock.method(globalThis, "fetch", async () => new Response("{}"));
+  const inquiry = parseInquiry({ ...sample, topic: "General inquiry" });
+  await sendInquiryMail(inquiry);
+  const bodies = send.mock.calls.map(call => JSON.parse(call.arguments[1].body));
+  assert.deepEqual(bodies.map(body => body.to), [["info@nrmlsss.com"], [inquiry.email]]);
+  assert.equal(bodies[1].reply_to, "info@nrmlsss.com");
+  assert.match(bodies[1].subject, /received/i);
+  assert.match(bodies[1].html, /We received your note/);
 });

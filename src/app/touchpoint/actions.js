@@ -6,7 +6,7 @@ import { and, eq, gt, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { contactInquiry } from "@/db/schema";
 import { parseInquiry } from "@/lib/inquiry.mjs";
-import { emailConfigured, notifyTeam } from "@/lib/resend.mjs";
+import { emailConfigured, sendInquiryMail } from "@/lib/resend.mjs";
 
 export async function submitInquiry(input) {
   const inquiry = parseInquiry(input);
@@ -34,7 +34,7 @@ export async function submitInquiry(input) {
   if (emailConfigured()) {
     after(async () => {
       try {
-        await notifyTeam(inquiry);
+        await sendInquiryMail(inquiry);
       } catch {
         console.error("Contact notification failed. Check the contact_inquiry table.");
       }
