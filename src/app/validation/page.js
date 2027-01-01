@@ -27,7 +27,7 @@ export default function Validation() {
         <p>Explore the wearable we’re designing and test how our software handles gaps in a person’s health history.</p>
       </header>
       <figure>
-        <Image src="/band/inside-ceramic-v2.webp" width={1448} height={1086} sizes="90vw" priority
+        <Image src="/band/inside-ceramic-v2.webp" width={1448} height={1086} sizes="(max-width: 818px) 88vw, 720px" priority
           alt="Exploded view of the NRMLSS Band Ceramic showing the woven strap, frame, circuit board, battery and sensor housing" />
         <figcaption className="ev-row"><small>01 / Band Ceramic · Design render</small>
           <Link href="/band">Explore the band <FiArrowUpRight /></Link>
