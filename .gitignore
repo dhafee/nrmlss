@@ -23,3 +23,7 @@ drizzle/meta
 
 /.visual-runtime/
 .neon
+
+# Unencrypted reviewer materials and access links
+/output/qstp/private/
+/public/review/*.bin
